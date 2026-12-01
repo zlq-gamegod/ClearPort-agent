@@ -1,0 +1,13 @@
+{
+  "id": "eu_rohs",
+  "title": "Directive 2011/65/EU on the restriction of the use of certain hazardous substances in electrical and electronic equipment (RoHS)",
+  "market": "EU",
+  "category": "electronics",
+  "version": "v2011",
+  "effective_from": "2011-07-01",
+  "effective_to": "",
+  "source_url": "http://publications.europa.eu/resource/celex/32011L0065?language=eng",
+  "sha256": "18ccadc04eb6be50bd443bad95a3570777e82be262d32fe76788bb34fcb02099",
+  "date_basis": "OJ 公布日（取自正文页眉）；raw.txt 由 raw.html 抽取，原文保留",
+  "celex": "32011L0065"
+}

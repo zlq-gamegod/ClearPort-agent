@@ -1,0 +1,12 @@
+{
+  "id": "jp_348AC0000000031",
+  "title": "消費生活用製品安全法",
+  "market": "JP",
+  "category": "electronics",
+  "version": "v2026-11",
+  "effective_from": "2025-12-25",
+  "effective_to": "",
+  "source_url": "https://laws.e-gov.go.jp/api/1/lawdata/348AC0000000031",
+  "sha256": "451fce05adf65d11b5fc34c3b0b798de452b80a6d211b6d6c3d1c7d62be2361c",
+  "date_basis": "最新改正的施行日；无改正时退回公布日"
+}

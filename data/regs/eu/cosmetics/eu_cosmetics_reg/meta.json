@@ -1,0 +1,13 @@
+{
+  "id": "eu_cosmetics_reg",
+  "title": "Regulation (EC) No 1223/2009 on cosmetic products",
+  "market": "EU",
+  "category": "cosmetics",
+  "version": "v2009",
+  "effective_from": "2009-12-22",
+  "effective_to": "",
+  "source_url": "http://publications.europa.eu/resource/celex/32009R1223?language=eng",
+  "sha256": "68e0d922d1df6c73412564b9f910d376b8ffce5bac83ff531836e46b8e3ae05f",
+  "date_basis": "OJ 公布日（取自正文页眉）；raw.txt 由 raw.html 抽取，原文保留",
+  "celex": "32009R1223"
+}

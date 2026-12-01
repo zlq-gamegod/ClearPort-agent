@@ -1,0 +1,12 @@
+{
+  "id": "us_21cfr_701",
+  "title": "PART 701 - COSMETIC LABELING",
+  "market": "US",
+  "category": "cosmetics",
+  "version": "v2020-01-01",
+  "effective_from": "2020-01-01",
+  "effective_to": "",
+  "source_url": "https://www.ecfr.gov/api/versioner/v1/full/2020-01-01/title-21.xml?part=701",
+  "sha256": "cf61d36e1b5cb4959c6d0c09b07a494d5b77ddccd57ad28fe34fff3b36f5686c",
+  "date_basis": "eCFR as-of 日期，仅代表该日期的现行文本，非生效日"
+}

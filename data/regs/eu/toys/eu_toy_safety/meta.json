@@ -1,0 +1,13 @@
+{
+  "id": "eu_toy_safety",
+  "title": "Directive 2009/48/EC on the safety of toys",
+  "market": "EU",
+  "category": "toys",
+  "version": "v2009",
+  "effective_from": "2009-06-30",
+  "effective_to": "",
+  "source_url": "http://publications.europa.eu/resource/celex/32009L0048?language=eng",
+  "sha256": "c05ede9405ef36ba41a2c26dcf9896dc5f903132b6544f0cd1583f0aa2fa9cf9",
+  "date_basis": "OJ 公布日（取自正文页眉）；raw.txt 由 raw.html 抽取，原文保留",
+  "celex": "32009L0048"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "eu_fcm_plastics",
+  "title": "Regulation (EU) No 10/2011 on plastic materials and articles intended to come into contact with food",
+  "market": "EU",
+  "category": "food_contact",
+  "version": "v2011",
+  "effective_from": "2011-01-15",
+  "effective_to": "",
+  "source_url": "http://publications.europa.eu/resource/celex/32011R0010?language=eng",
+  "sha256": "334863079651592d807a72d06afba4a2885f01086fb4081ecc6249725310001d",
+  "date_basis": "OJ 公布日（取自正文页眉）；raw.txt 由 raw.html 抽取，原文保留",
+  "celex": "32011R0010"
+}

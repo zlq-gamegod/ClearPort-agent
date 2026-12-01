@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<DIV5 N="1510" TYPE="PART" VOLUME="2" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-16/part-1510&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;16 CFR Part 1510&amp;quot;}">
+<HEAD>PART 1510 - REQUIREMENTS FOR RATTLES
+</HEAD>
+<AUTH>
+<HED>Authority:</HED><PSPACE>Secs. 2(f)(1)(D), (q)(1)(A), (s), 3(e)(1), 64 Stat. 372, 374, 375, as amended 80 Stat. 1304-05, 83 Stat. 187-89 (15 U.S.C. 1261, 1262); sec. 30(a), 86 Stat. 1231 (15 U.S.C. 2079(a)).
+</PSPACE></AUTH>
+<SOURCE>
+<HED>Source:</HED><PSPACE>43 FR 22002, May 23, 1978, unless otherwise noted.
+</PSPACE></SOURCE>
+<DIV8 N="1510.1" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1510.1&quot;,&quot;citation&quot;:&quot;16 CFR 1510.1&quot;}">
+<HEAD>&#xA7; 1510.1 Scope and purpose of part 1510.</HEAD>
+<P>This part 1510 sets forth the requirement whereby rattles (as defined in &#xA7; 1510.2) are not banned articles under &#xA7; 1500.18(a)(15) of this chapter. The purpose of these requirements is to ensure that certain infant rattles which may cause choking and/or suffocation because their design or construction permits them to enter into an infant's mouth and become lodged in the throat are eliminated from interstate commerce.</P>
+</DIV8>
+
+<DIV8 N="1510.2" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1510.2&quot;,&quot;citation&quot;:&quot;16 CFR 1510.2&quot;}">
+<HEAD>&#xA7; 1510.2 Definition.</HEAD>
+<P>For the purposes of this part 1510, a rattle is an infant's toy, intended to be hand held, usually containing pellets or other small objects and which produces sounds when shaken. Examples of products which may have similar noisemaking characteristics but which are excluded from the scope of this definition are: dolls, stuffed animals, crib exercisers, crib mobiles, pull toys, shoe lace holders, bells which are not part of the noisemaking component of a rattle, plastic keys or other figures on loops or chains which produce sound by striking together, games, puzzles and musical instruments such as tambourines, castanets, and maracas.</P>
+</DIV8>
+
+<DIV8 N="1510.3" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1510.3&quot;,&quot;citation&quot;:&quot;16 CFR 1510.3&quot;}">
+<HEAD>&#xA7; 1510.3 Requirements.</HEAD>
+<P>No portion of a rattle, when tested in accordance with the procedure of &#xA7; 1510.4 below, shall be capable of entering and penetrating to the full depth of a cavity in a test fixture with dimensions shown in figure 1. (In determining these dimensions for compliance purposes, the English measurements shall be used. Metric equivalents are included for convenience.) Rattles shall meet this requirement both before and after performing the use and abuse tests of &#xA7; 1500.51 of this chapter (excluding the bite and flexure tests of paragraphs (c) and (d)).</P>
+</DIV8>
+
+<DIV8 N="1510.4" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1510.4&quot;,&quot;citation&quot;:&quot;16 CFR 1510.4&quot;}">
+<HEAD>&#xA7; 1510.4 Test procedure.</HEAD>
+<P>Place the test fixture shown in figure 1 on a horizontal plane surface. Under its own weight and in a non-compressed state apply any portion of the test sample in the most adverse orientation to the opening in the test fixture. Repeat this procedure after performing the use and abuse tests of &#xA7; 1500.51 (excluding the bite and flexure tests of paragraphs (c) and (d) of this section). In testing to ensure compliance with this regulation, the measurements of the opening of the Commission's test fixture will be no greater than those shown in Figure 1 and the depth of the fixture used will be no less than that shown in figure 1.</P>
+<img src="/graphics/ec03oc91.067.gif"/>
+</DIV8>
+
+</DIV5>

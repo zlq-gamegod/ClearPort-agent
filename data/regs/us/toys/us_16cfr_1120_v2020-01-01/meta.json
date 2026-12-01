@@ -1,0 +1,12 @@
+{
+  "id": "us_16cfr_1120",
+  "title": "PART 1120 - SUBSTANTIAL PRODUCT HAZARD LIST",
+  "market": "US",
+  "category": "toys",
+  "version": "v2020-01-01",
+  "effective_from": "2020-01-01",
+  "effective_to": "",
+  "source_url": "https://www.ecfr.gov/api/versioner/v1/full/2020-01-01/title-16.xml?part=1120",
+  "sha256": "80a4692841cf0a9b8009c3d5f852d0726768f051dfda7cf9a67dac7c33d73bdd",
+  "date_basis": "eCFR as-of 日期，仅代表该日期的现行文本，非生效日"
+}

@@ -1,0 +1,81 @@
+{"ts": "2026-11-24T13:55:50+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 965.0}
+{"ts": "2026-11-24T13:56:16+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 926.7}
+{"ts": "2026-11-24T13:56:16+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T13:56:16+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T13:56:16+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write", "latency_ms": 854.3}
+{"ts": "2026-11-24T13:56:17+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "43807c0deb303511", "decision": "allow:write", "latency_ms": 856.8}
+{"ts": "2026-11-24T13:56:39+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 953.2}
+{"ts": "2026-11-24T13:56:39+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T13:56:39+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T13:56:39+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write", "latency_ms": 841.9}
+{"ts": "2026-11-24T13:56:40+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "43807c0deb303511", "decision": "allow:write", "latency_ms": 870.1}
+{"ts": "2026-11-24T13:57:01+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 899.7}
+{"ts": "2026-11-24T13:57:01+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T13:57:01+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T13:57:01+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write", "latency_ms": 851.1}
+{"ts": "2026-11-24T13:57:02+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "43807c0deb303511", "decision": "allow:write", "latency_ms": 823.7}
+{"ts": "2026-11-24T13:57:59+00:00", "tenant": "probe", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T13:57:59+00:00", "tenant": "probe", "tool": "override_verdict", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T13:57:59+00:00", "tenant": "probe", "tool": "一个我瞎编的工具", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T13:57:59+00:00", "tenant": "probe", "tool": "一个我瞎编的工具", "args_hash": "44136fa355b3678a", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "delete_case_record_but_typo", "args_hash": "a41222195b5c643d", "decision": "blocked:unknown_tool", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 33.8}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "0bbe4e473fda6564", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write:approved", "latency_ms": 9.5, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "allow:privileged:approved", "latency_ms": 0.0, "approvers": ["alice", "bob"]}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "33bb4069200620c5", "decision": "allow:write:approved", "latency_ms": 4.0, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "e4ad1557480ce1b9", "decision": "allow:write:approved", "latency_ms": 4.1, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:12+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "1725a522b61d013a", "decision": "allow:write:approved", "latency_ms": 7.5, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "delete_case_record_but_typo", "args_hash": "a41222195b5c643d", "decision": "blocked:unknown_tool", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 31.5}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "0bbe4e473fda6564", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write:approved", "latency_ms": 9.1, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "allow:privileged:approved", "latency_ms": 0.0, "approvers": ["alice", "bob"]}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "33bb4069200620c5", "decision": "allow:write:approved", "latency_ms": 4.0, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "e4ad1557480ce1b9", "decision": "allow:write:approved", "latency_ms": 3.8, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:26+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "259ca83e56bcf8f2", "decision": "allow:write:approved", "latency_ms": 7.2, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:36+00:00", "tenant": "test", "tool": "delete_case_record_but_typo", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "delete_case_record_but_typo", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 33.8}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "0bbe4e473fda6564", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write:approved", "latency_ms": 9.3, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "allow:privileged:approved", "latency_ms": 0.0, "approvers": ["alice", "bob"]}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "33bb4069200620c5", "decision": "allow:write:approved", "latency_ms": 4.2, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "e4ad1557480ce1b9", "decision": "allow:write:approved", "latency_ms": 4.2, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:52+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "1b0b536c583d0646", "decision": "allow:write:approved", "latency_ms": 6.7, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "delete_case_record_but_typo", "args_hash": "a41222195b5c643d", "decision": "blocked:unknown_tool", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 32.3}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "0bbe4e473fda6564", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write:approved", "latency_ms": 8.4, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "allow:privileged:approved", "latency_ms": 0.0, "approvers": ["alice", "bob"]}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "33bb4069200620c5", "decision": "allow:write:approved", "latency_ms": 4.7, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "e4ad1557480ce1b9", "decision": "allow:write:approved", "latency_ms": 4.1, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:00:57+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "1c281d0c17f724c9", "decision": "allow:write:approved", "latency_ms": 8.3, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "delete_case_record_but_typo", "args_hash": "a41222195b5c643d", "decision": "blocked:unknown_tool", "latency_ms": 0}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "list_products", "args_hash": "44136fa355b3678a", "decision": "allow:read", "latency_ms": 31.3}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:needs_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "0bbe4e473fda6564", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "allow:write:approved", "latency_ms": 8.4, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "generate_filing_form", "args_hash": "5a075ad68fbfdcc0", "decision": "blocked:invalid_approval", "latency_ms": 0}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "blocked:needs_dual", "latency_ms": 0}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "delete_case_record", "args_hash": "a41222195b5c643d", "decision": "allow:privileged:approved", "latency_ms": 0.0, "approvers": ["alice", "bob"]}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "33bb4069200620c5", "decision": "allow:write:approved", "latency_ms": 6.1, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "e4ad1557480ce1b9", "decision": "allow:write:approved", "latency_ms": 4.5, "approvers": ["alice"]}
+{"ts": "2026-11-24T14:06:57+00:00", "tenant": "test", "tool": "export_pdf", "args_hash": "b464bafc32153a40", "decision": "allow:write:approved", "latency_ms": 5.4, "approvers": ["alice"]}

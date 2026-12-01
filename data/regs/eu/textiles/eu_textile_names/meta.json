@@ -1,0 +1,13 @@
+{
+  "id": "eu_textile_names",
+  "title": "Regulation (EU) No 1007/2011 on textile fibre names and related labelling",
+  "market": "EU",
+  "category": "textiles",
+  "version": "v2011",
+  "effective_from": "2011-10-18",
+  "effective_to": "",
+  "source_url": "http://publications.europa.eu/resource/celex/32011R1007?language=eng",
+  "sha256": "b433b0675137624303c6737b25e6a030753c171278e8a1ec1ce8c3a7b137f24a",
+  "date_basis": "OJ 公布日（取自正文页眉）；raw.txt 由 raw.html 抽取，原文保留",
+  "celex": "32011R1007"
+}

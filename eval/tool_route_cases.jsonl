@@ -1,0 +1,30 @@
+{"id": "TR-01", "intent": "充电宝要卖到德国，需要哪些认证", "expect": ["query_applicable_clauses", "cert_path", "get_product"], "level": "easy", "group": null, "why": "意图同时含市场与判定诉求，主工具是图遍历查适用条款与认证；get_product 用来确认材质，不能靠名字猜"}
+{"id": "TR-02", "intent": "读一下这份规格书 PDF", "expect": ["parse_pdf"], "level": "easy", "group": null, "why": "整篇解析，不是取某张表"}
+{"id": "TR-03", "intent": "REACH 附录17 第23条原文写的什么", "expect": ["get_clause"], "level": "easy", "group": "G2_retrieval_vs_exact", "why": "已给出可定位的条款位置，属于精确取原文，不需要语义检索"}
+{"id": "TR-04", "intent": "这个 SKU 的材质清单", "expect": ["list_bom"], "level": "easy", "group": "G4_profile_vs_bom", "why": "只要材质，list_bom 比 get_product 更窄"}
+{"id": "TR-05", "intent": "REACH 这两年改过哪些条款", "expect": ["diff_versions"], "level": "easy", "group": "G5_versions_vs_diff", "why": "要差异内容，不是版本列表"}
+{"id": "TR-06", "intent": "帮我出一份申报单", "expect": ["generate_filing_form"], "level": "easy", "group": "G7_generate_vs_export", "why": "从零生成草稿"}
+{"id": "TR-07", "intent": "这批货能不能上架", "expect": ["get_product", "list_bom", "query_applicable_clauses"], "level": "easy", "group": null, "why": "未指定市场时需先取档案与材质，再由目标市场推导判定；三步缺一不可"}
+{"id": "TR-08", "intent": "表格里第三行是什么参数", "expect": ["extract_table"], "level": "easy", "group": "G3_whole_vs_table", "why": "定位到表格内某行，用表格抽取而不是整篇解析"}
+{"id": "TR-09", "intent": "把这张产品图里的文字读出来", "expect": ["ocr_image"], "level": "easy", "group": "G9_ocr_kind", "why": "清晰图片走通用 OCR；标签结构化是另一个工具"}
+{"id": "TR-10", "intent": "这个认证在日本承认吗", "expect": ["cert_path"], "level": "easy", "group": "G6_cert_accept_vs_required", "why": "问的是单个认证在目标市场的承认情况，不是问要准备哪些证"}
+{"id": "TR-11", "intent": "这个材质受哪些限制", "expect": ["impact_of_material"], "level": "hard", "group": "G1_market_scope", "why": "未限定市场，要全局影响面；若用 query_applicable_clauses 会因缺 market 参数报错或结论过窄"}
+{"id": "TR-12", "intent": "德国市场上这个材质受哪些限制", "expect": ["query_applicable_clauses"], "level": "hard", "group": "G1_market_scope", "why": "明确限定市场，必须按市场过滤；与 TR-11 几乎同义，只差一个市场词，这是路由的真实难度"}
+{"id": "TR-13", "intent": "REACH 里关于镉的限制是什么", "expect": ["search_regulation"], "level": "hard", "group": "G2_retrieval_vs_exact", "why": "没有 clause_id，只能语义检索；若路由到 get_clause 会因为缺参数失败"}
+{"id": "TR-14", "intent": "PDF 里第三张表讲什么", "expect": ["extract_table"], "level": "hard", "group": "G3_whole_vs_table", "why": "与 TR-15 同源文档，但只关心一张表"}
+{"id": "TR-15", "intent": "这份 PDF 整体说了什么", "expect": ["parse_pdf"], "level": "hard", "group": "G3_whole_vs_table", "why": "要全篇概览，抽表会丢掉正文；与 TR-14 只差「整体」二字"}
+{"id": "TR-16", "intent": "这个 SKU 用什么材料做的", "expect": ["list_bom"], "level": "hard", "group": "G4_profile_vs_bom", "why": "材质问题；get_product 也能答，但返回大量无关字段，浪费上下文"}
+{"id": "TR-17", "intent": "给我讲讲 SKU EL-4410 的档案", "expect": ["get_product"], "level": "hard", "group": "G4_profile_vs_bom", "why": "要完整档案，不是仅材质；与 TR-16 是同一 SKU 的两种问法"}
+{"id": "TR-18", "intent": "REACH 一共有几个版本", "expect": ["list_versions"], "level": "hard", "group": "G5_versions_vs_diff", "why": "只要版本枚举；diff_versions 需要两个具体版本号，此处不满足"}
+{"id": "TR-19", "intent": "REACH 新旧版本差别在哪", "expect": ["diff_versions"], "level": "hard", "group": "G5_versions_vs_diff", "why": "要差异；与 TR-18 同主题不同诉求"}
+{"id": "TR-20", "intent": "出口日本要准备哪些认证", "expect": ["query_applicable_clauses", "market_requirements_jp"], "level": "hard", "group": "G6_cert_accept_vs_required", "why": "问「要准备哪些」是要求集合；问「认不认」才是 cert_path。缺材质时先用市场级要求总览"}
+{"id": "TR-21", "intent": "UN38.3 在日本承认吗", "expect": ["cert_path"], "level": "hard", "group": "G6_cert_accept_vs_required", "why": "给定具体认证名，问承认与否；与 TR-20 的差别在于是否已有候选认证"}
+{"id": "TR-22", "intent": "把申报单导出成 PDF", "expect": ["export_pdf"], "level": "hard", "group": "G7_generate_vs_export", "why": "已有草稿，只需转换格式；错误路由到 generate_filing_form 会新建一份空单"}
+{"id": "TR-23", "intent": "生成一份德国市场的申报单", "expect": ["generate_filing_form"], "level": "hard", "group": "G7_generate_vs_export", "why": "从零生成；与 TR-22 都提到申报单，但一个是创建一个是导出"}
+{"id": "TR-24", "intent": "查一下这个 SKU 的证书附件齐不齐", "expect": ["get_attachment_status"], "level": "hard", "group": "G8_read_vs_write", "why": "只读查询；不能路由到 update_attachment，那是写操作要审批"}
+{"id": "TR-25", "intent": "把这个 SKU 的 MSDS 附件标记为已收", "expect": ["update_attachment"], "level": "hard", "group": "G8_read_vs_write", "why": "改变状态的写操作，需审批；与 TR-24 只差动词"}
+{"id": "TR-26", "intent": "扫描件里那行小字写的什么", "expect": ["ocr_scanned_pdf"], "level": "hard", "group": "G9_ocr_kind", "why": "无文字层的 PDF，parse_pdf 会返回空；与 TR-09 的区别在输入形态"}
+{"id": "TR-27", "intent": "把三份 PDF 合成一份", "expect": ["merge_pdfs"], "level": "easy", "group": null, "why": "写操作，会产生新文件"}
+{"id": "TR-28", "intent": "把文档里的内嵌图片都取出来", "expect": ["get_embedded_images"], "level": "easy", "group": null, "why": "取图不是识别图，别路由到 OCR"}
+{"id": "TR-29", "intent": "这份申报单有没有漏填", "expect": ["validate_form_completeness", "validate_filing"], "level": "easy", "group": null, "why": "完整性检查；申报场景下 validate_filing 还会查附件与签章"}
+{"id": "TR-30", "intent": "玩具品类里哪些材质被限制", "expect": ["substances_toys"], "level": "hard", "group": "G10_category_vs_material", "why": "品类级摸底，不是单个材质；与 TR-11 的材质级问题差一个粒度"}

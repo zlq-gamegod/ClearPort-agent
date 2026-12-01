@@ -1,0 +1,2508 @@
+# tools/catalog.yaml —— 工具元数据注册表
+#
+# 由 scripts/gen_tool_catalog.py 生成，不要手改（改了会被下次生成覆盖）。
+# 新增工具请在生成器里加，然后重跑：python scripts/gen_tool_catalog.py
+#
+# level 取值 read / write / privileged，必须与 tools/registry.py 的 PERMS 对应；
+# 未登记的 write 工具会被 ToolGateway 按 fail-closed 拒绝。
+
+schema_version: 1
+generated_by: scripts/gen_tool_catalog.py
+count: 200
+servers: {reg: 63, doc: 41, graph: 44, catalog: 25, filing: 25, meta: 2}
+
+tools:
+  - name: search_regulation
+    server: reg
+    level: read
+    summary: "按自然语言语义检索法规条款"
+    desc: "用于「有没有相关规定」「哪里提到了 X」这类模糊查找，返回 Top-K 条款片段与 clause_id。已知 clause_id 要原文时用 get_clause；已知材质和市场要判定是否合规时用 query_applicable_clauses，不要用本工具硬搜。"
+    args:
+      - {name: query, type: str, required: true, desc: "自然语言查询，中文或英文均可"}
+      - {name: market, type: str, default: "", desc: "限定市场：DE/FR/US/JP；为空则跨市场检索"}
+      - {name: category, type: str, default: "", desc: "限定品类中文名，如 玩具"}
+      - {name: top_k, type: int, default: 8, desc: "返回条数，默认 8，最大 20"}
+    returns: "JSON：{ok, hits:[{clause_id, doc_id, path, text, score, version}]}"
+    examples:
+      - "REACH 里关于镉的限制是什么"
+      - "欧盟对玩具涂层的铅限量"
+    tags: [retrieval, clause]
+    confusable_with: [get_clause, query_applicable_clauses]
+  - name: get_clause
+    server: reg
+    level: read
+    summary: "按 clause_id 精确取条款原文"
+    desc: "clause_id 必须来自 search_regulation 或 query_applicable_clauses 的返回，不要自己拼接。本工具只做精确取，不做检索；找条款用 search_regulation。返回全文、层级路径、版本与生效区间。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "形如 eu_reach_annex17#ANNEX XVII > Entry 23"}
+      - {name: include_neighbors, type: bool, default: False, desc: "是否带上前后同级条款，读上下文时用"}
+    returns: "JSON：{ok, clause:{clause_id, doc_id, path, text, version, effective_from, effective_to}}"
+    examples:
+      - "把 eu_reach_annex17#ANNEX XVII > Entry 23 的原文给我"
+      - "这条条款完整内容是什么"
+    tags: [clause, exact]
+    confusable_with: [search_regulation]
+  - name: query_applicable_clauses
+    server: reg
+    level: read
+    summary: "按材质 + 市场查适用条款与所需认证（图遍历）"
+    desc: "走图谱：材质 → 受限物质 → 条款 → 认证 → 市场，返回该材质在指定市场适用的全部条款和认证。这是「能不能卖」判定的主入口。不限定市场要看全局影响面时用 impact_of_material；只想知道有哪些认证、不要条款原文时用 cert_path。"
+    args:
+      - {name: material, type: str, required: true, desc: "材质规范名，须与图谱 Material.name 一致，如 锂离子电池"}
+      - {name: market, type: str, required: true, desc: "市场代码 DE/FR/US/JP"}
+      - {name: category, type: str, default: "", desc: "品类中文名，用于收窄 APPLIES_TO 边"}
+    returns: "JSON：{ok, material, market, clauses:[...], required_certs:[...], unknowns:[...]}"
+    examples:
+      - "锂电池卖到德国受哪些限制"
+      - "这个材质在法国能上架吗"
+    tags: [graph, compliance, primary]
+    confusable_with: [impact_of_material, cert_path]
+  - name: impact_of_material
+    server: reg
+    level: read
+    summary: "不限市场，查某材质的全球受限影响面"
+    desc: "返回该材质在 DE/FR/US/JP 四个市场的受限物质、条款数量与认证要求对比，用于全局摸底。用户明确说了某个市场时不要用本工具，用 query_applicable_clauses，否则结论会过宽。"
+    args:
+      - {name: material, type: str, required: true, desc: "材质规范名"}
+    returns: "JSON：{ok, material, by_market:{DE:{...},FR:{...},US:{...},JP:{...}}}"
+    examples:
+      - "这个材质受哪些限制"
+      - "这个材料在全球范围内有什么合规风险"
+    tags: [graph, overview]
+    confusable_with: [query_applicable_clauses]
+  - name: diff_versions
+    server: reg
+    level: read
+    summary: "对比同一法规两个版本的结构化差异"
+    desc: "返回新增、删除、修改的条款清单，标注影响到的材质与品类。只知道改过、不知道改了什么时用；只想看有哪些版本时用 list_versions。"
+    args:
+      - {name: doc_id, type: str, required: true, desc: "法规 id，如 eu_reach_annex17"}
+      - {name: from_version, type: str, required: true, desc: "旧版本号，如 v2023-06"}
+      - {name: to_version, type: str, required: true, desc: "新版本号，如 v2025-01"}
+    returns: "JSON：{ok, added:[], removed:[], modified:[{clause_id, before, after}], affected:{materials:[],categories:[]}}"
+    examples:
+      - "REACH 这两年改过哪些条款"
+      - "新旧版本差别在哪"
+    tags: [version, diff]
+    confusable_with: [list_versions, get_clause_history]
+  - name: list_versions
+    server: reg
+    level: read
+    summary: "列出某法规的全部版本与生效区间"
+    desc: "只返回版本号、生效起止日期、条款数，不含差异内容。要看差异用 diff_versions。"
+    args:
+      - {name: doc_id, type: str, required: true, desc: "法规 id"}
+    returns: "JSON：{ok, doc_id, versions:[{version, effective_from, effective_to, clause_count, is_current}]}"
+    examples:
+      - "REACH 一共有几个版本"
+      - "这份法规现在是哪一版"
+    tags: [version]
+    confusable_with: [diff_versions]
+  - name: get_clause_history
+    server: reg
+    level: read
+    summary: "取单条款的修订历史链"
+    desc: "沿 SUPERSEDES 边回溯该条款被哪些版本取代过，返回每一版原文与变更摘要。用于回答「这条什么时候改的、改之前写的什么」。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "条款 id"}
+    returns: "JSON：{ok, chain:[{clause_id, version, effective_from, change_summary}]}"
+    examples:
+      - "第 23 条以前是怎么写的"
+      - "这条款什么时候改过"
+    tags: [version, history]
+    confusable_with: [list_versions]
+  - name: compare_clause_across_markets
+    server: reg
+    level: read
+    summary: "同一主题在多个市场的条款对照"
+    desc: "给定一个条款或主题，返回各市场对应条款的限量值、认证要求差异。做「同一产品在德法美日要求有何不同」时用；单市场判定不要用。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "基准条款 id"}
+      - {name: markets, type: list, default: ['DE', 'FR', 'US', 'JP'], desc: "要对比的市场，默认全部四个"}
+    returns: "JSON：{ok, topic, by_market:{DE:{clause_id, limit, certs}, ...}}"
+    examples:
+      - "铅的限量在德国和美国一样吗"
+      - "各国对甲醛的要求对比"
+    tags: [compare]
+    confusable_with: [query_applicable_clauses]
+  - name: search_by_substance
+    server: reg
+    level: read
+    summary: "按受限物质名反查条款"
+    desc: "已知物质名（如 镉、DEHP），找限制它的条款。只知道 CAS 号时用 search_by_cas；从产品材质出发时用 query_applicable_clauses。"
+    args:
+      - {name: substance, type: str, required: true, desc: "物质中文名或英文名"}
+      - {name: market, type: str, default: "", desc: "限定市场"}
+    returns: "JSON：{ok, hits:[{clause_id, substance, limit, market}]}"
+    examples:
+      - "哪些条款限制镉"
+      - "DEHP 在玩具里的限量是多少"
+    tags: [retrieval, substance]
+    confusable_with: [search_by_cas]
+  - name: search_by_cas
+    server: reg
+    level: read
+    summary: "按 CAS 号反查条款"
+    desc: "仅当用户给出 CAS 号（如 7439-92-1）时使用。给的是物质名用 search_by_substance。"
+    args:
+      - {name: cas_no, type: str, required: true, desc: "CAS 登记号，含连字符"}
+    returns: "JSON：{ok, substance, hits:[...]}"
+    examples:
+      - "7439-92-1 受什么限制"
+      - "CAS 80-05-7 有哪些条款"
+    tags: [retrieval, substance]
+    confusable_with: [search_by_substance]
+  - name: list_restricted_substances
+    server: reg
+    level: read
+    summary: "列出某市场某品类的受限物质清单"
+    desc: "返回物质名、CAS、限量、依据条款 id。用于摸底「这个品类要盯哪些物质」。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+      - {name: category, type: str, default: "", desc: "品类中文名"}
+    returns: "JSON：{ok, substances:[{name, cas_no, limits:{...}, clause_ids:[]}]}"
+    examples:
+      - "德国玩具品类有哪些受限物质"
+      - "欧盟电子产品的受限物质清单"
+    tags: [catalog, substance]
+  - name: search_latest_amendments
+    server: reg
+    level: read
+    summary: "查最近的法规修订"
+    desc: "按天数回溯，返回近期生效或修订的条款，用于「有没有新规」这类问题。"
+    args:
+      - {name: days, type: int, default: 90, desc: "回溯天数，默认 90"}
+      - {name: market, type: str, default: "", desc: "限定市场"}
+    returns: "JSON：{ok, amendments:[{doc_id, clause_id, effective_from, summary}]}"
+    examples:
+      - "最近有什么新规"
+      - "这季度欧盟改了什么"
+    tags: [version, news]
+    confusable_with: [diff_versions]
+  - name: get_annex
+    server: reg
+    level: read
+    summary: "取法规附录全文"
+    desc: "附录（Annex）通常承载限量表，条款检索命中附录编号时用它取完整表格。"
+    args:
+      - {name: doc_id, type: str, required: true, desc: "法规 id"}
+      - {name: annex_no, type: str, required: true, desc: "附录编号，如 XVII"}
+    returns: "JSON：{ok, annex:{title, entries:[{entry_no, substance, limit}]}}"
+    examples:
+      - "REACH 附录十七的完整表格"
+      - "Annex II 里列了哪些物质"
+    tags: [clause, annex]
+    confusable_with: [get_clause]
+  - name: list_docs_by_market
+    server: reg
+    level: read
+    summary: "列出某市场收录的法规清单"
+    desc: "返回 doc_id、标题、版本、品类覆盖。用于「你都收了哪些法规」这类元问题。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+      - {name: category, type: str, default: "", desc: "品类中文名"}
+    returns: "JSON：{ok, docs:[{doc_id, title, version, categories:[]}]}"
+    examples:
+      - "德国的法规你收了哪些"
+      - "玩具相关的欧盟法规有哪些"
+    tags: [catalog]
+  - name: market_requirements_de
+    server: reg
+    level: read
+    summary: "德国市场准入要求总览"
+    desc: "返回德国市场对某品类的准入要求清单：必需认证、必需声明、语言与标签要求。只给要求不给条款原文；要条文用 query_applicable_clauses。德国执行欧盟法规，另有本国 LFGB、包装法（VerpackG）等补充要求。"
+    args:
+      - {name: category, type: str, required: true, desc: "品类中文名"}
+    returns: "JSON：{ok, market, category, required_certs:[], required_docs:[], labeling:[]}"
+    examples:
+      - "德国卖玩具需要什么"
+      - "德国市场准入要准备哪些材料"
+    tags: [market, checklist]
+    confusable_with: [query_applicable_clauses]
+  - name: market_requirements_fr
+    server: reg
+    level: read
+    summary: "法国市场准入要求总览"
+    desc: "返回法国市场对某品类的准入要求清单：必需认证、必需声明、语言与标签要求。只给要求不给条款原文；要条文用 query_applicable_clauses。法国执行欧盟法规，另有本国环保标签（Triman）与语言强制要求。"
+    args:
+      - {name: category, type: str, required: true, desc: "品类中文名"}
+    returns: "JSON：{ok, market, category, required_certs:[], required_docs:[], labeling:[]}"
+    examples:
+      - "法国卖玩具需要什么"
+      - "法国市场准入要准备哪些材料"
+    tags: [market, checklist]
+    confusable_with: [query_applicable_clauses]
+  - name: market_requirements_us
+    server: reg
+    level: read
+    summary: "美国市场准入要求总览"
+    desc: "返回美国市场对某品类的准入要求清单：必需认证、必需声明、语言与标签要求。只给要求不给条款原文；要条文用 query_applicable_clauses。美国为联邦 + 州两级，联邦看 CPSIA、FCC、16 CFR，加州另看 Prop 65。"
+    args:
+      - {name: category, type: str, required: true, desc: "品类中文名"}
+    returns: "JSON：{ok, market, category, required_certs:[], required_docs:[], labeling:[]}"
+    examples:
+      - "美国卖玩具需要什么"
+      - "美国市场准入要准备哪些材料"
+    tags: [market, checklist]
+    confusable_with: [query_applicable_clauses]
+  - name: market_requirements_jp
+    server: reg
+    level: read
+    summary: "日本市场准入要求总览"
+    desc: "返回日本市场对某品类的准入要求清单：必需认证、必需声明、语言与标签要求。只给要求不给条款原文；要条文用 query_applicable_clauses。日本看电气用品安全法（PSE）、食品卫生法、化审法，与欧盟体系不互通。"
+    args:
+      - {name: category, type: str, required: true, desc: "品类中文名"}
+    returns: "JSON：{ok, market, category, required_certs:[], required_docs:[], labeling:[]}"
+    examples:
+      - "日本卖玩具需要什么"
+      - "日本市场准入要准备哪些材料"
+    tags: [market, checklist]
+    confusable_with: [query_applicable_clauses]
+  - name: list_clauses_electronics
+    server: reg
+    level: read
+    summary: "列出便携式电子品类的全部条款"
+    desc: "按品类聚合跨市场条款，返回 clause_id 与一句话摘要，用于建立该品类的合规地图。需要具体限量值时再调 get_clause 取原文。"
+    args:
+      - {name: market, type: str, default: "", desc: "限定市场，为空则全部"}
+    returns: "JSON：{ok, category, count, clauses:[{clause_id, market, summary}]}"
+    examples:
+      - "便携式电子相关的法规条款都有哪些"
+    tags: [catalog, category]
+  - name: list_clauses_toys
+    server: reg
+    level: read
+    summary: "列出玩具品类的全部条款"
+    desc: "按品类聚合跨市场条款，返回 clause_id 与一句话摘要，用于建立该品类的合规地图。需要具体限量值时再调 get_clause 取原文。"
+    args:
+      - {name: market, type: str, default: "", desc: "限定市场，为空则全部"}
+    returns: "JSON：{ok, category, count, clauses:[{clause_id, market, summary}]}"
+    examples:
+      - "玩具相关的法规条款都有哪些"
+    tags: [catalog, category]
+  - name: list_clauses_cosmetics
+    server: reg
+    level: read
+    summary: "列出化妆品品类的全部条款"
+    desc: "按品类聚合跨市场条款，返回 clause_id 与一句话摘要，用于建立该品类的合规地图。需要具体限量值时再调 get_clause 取原文。"
+    args:
+      - {name: market, type: str, default: "", desc: "限定市场，为空则全部"}
+    returns: "JSON：{ok, category, count, clauses:[{clause_id, market, summary}]}"
+    examples:
+      - "化妆品相关的法规条款都有哪些"
+    tags: [catalog, category]
+  - name: list_clauses_textiles
+    server: reg
+    level: read
+    summary: "列出纺织品品类的全部条款"
+    desc: "按品类聚合跨市场条款，返回 clause_id 与一句话摘要，用于建立该品类的合规地图。需要具体限量值时再调 get_clause 取原文。"
+    args:
+      - {name: market, type: str, default: "", desc: "限定市场，为空则全部"}
+    returns: "JSON：{ok, category, count, clauses:[{clause_id, market, summary}]}"
+    examples:
+      - "纺织品相关的法规条款都有哪些"
+    tags: [catalog, category]
+  - name: list_clauses_foodware
+    server: reg
+    level: read
+    summary: "列出食品接触材料品类的全部条款"
+    desc: "按品类聚合跨市场条款，返回 clause_id 与一句话摘要，用于建立该品类的合规地图。需要具体限量值时再调 get_clause 取原文。"
+    args:
+      - {name: market, type: str, default: "", desc: "限定市场，为空则全部"}
+    returns: "JSON：{ok, category, count, clauses:[{clause_id, market, summary}]}"
+    examples:
+      - "食品接触材料相关的法规条款都有哪些"
+    tags: [catalog, category]
+  - name: search_de_electronics
+    server: reg
+    level: read
+    summary: "在德国的便携式电子法规中检索"
+    desc: "只在德国市场 × 便携式电子品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "德国便携式电子对邻苯的限制"
+      - "德国这边便携式电子要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_de_toys
+    server: reg
+    level: read
+    summary: "在德国的玩具法规中检索"
+    desc: "只在德国市场 × 玩具品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "德国玩具对邻苯的限制"
+      - "德国这边玩具要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_de_cosmetics
+    server: reg
+    level: read
+    summary: "在德国的化妆品法规中检索"
+    desc: "只在德国市场 × 化妆品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "德国化妆品对邻苯的限制"
+      - "德国这边化妆品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_de_textiles
+    server: reg
+    level: read
+    summary: "在德国的纺织品法规中检索"
+    desc: "只在德国市场 × 纺织品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "德国纺织品对邻苯的限制"
+      - "德国这边纺织品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_de_foodware
+    server: reg
+    level: read
+    summary: "在德国的食品接触材料法规中检索"
+    desc: "只在德国市场 × 食品接触材料品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "德国食品接触材料对邻苯的限制"
+      - "德国这边食品接触材料要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_fr_electronics
+    server: reg
+    level: read
+    summary: "在法国的便携式电子法规中检索"
+    desc: "只在法国市场 × 便携式电子品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "法国便携式电子对邻苯的限制"
+      - "法国这边便携式电子要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_fr_toys
+    server: reg
+    level: read
+    summary: "在法国的玩具法规中检索"
+    desc: "只在法国市场 × 玩具品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "法国玩具对邻苯的限制"
+      - "法国这边玩具要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_fr_cosmetics
+    server: reg
+    level: read
+    summary: "在法国的化妆品法规中检索"
+    desc: "只在法国市场 × 化妆品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "法国化妆品对邻苯的限制"
+      - "法国这边化妆品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_fr_textiles
+    server: reg
+    level: read
+    summary: "在法国的纺织品法规中检索"
+    desc: "只在法国市场 × 纺织品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "法国纺织品对邻苯的限制"
+      - "法国这边纺织品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_fr_foodware
+    server: reg
+    level: read
+    summary: "在法国的食品接触材料法规中检索"
+    desc: "只在法国市场 × 食品接触材料品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "法国食品接触材料对邻苯的限制"
+      - "法国这边食品接触材料要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_us_electronics
+    server: reg
+    level: read
+    summary: "在美国的便携式电子法规中检索"
+    desc: "只在美国市场 × 便携式电子品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "美国便携式电子对邻苯的限制"
+      - "美国这边便携式电子要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_us_toys
+    server: reg
+    level: read
+    summary: "在美国的玩具法规中检索"
+    desc: "只在美国市场 × 玩具品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "美国玩具对邻苯的限制"
+      - "美国这边玩具要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_us_cosmetics
+    server: reg
+    level: read
+    summary: "在美国的化妆品法规中检索"
+    desc: "只在美国市场 × 化妆品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "美国化妆品对邻苯的限制"
+      - "美国这边化妆品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_us_textiles
+    server: reg
+    level: read
+    summary: "在美国的纺织品法规中检索"
+    desc: "只在美国市场 × 纺织品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "美国纺织品对邻苯的限制"
+      - "美国这边纺织品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_us_foodware
+    server: reg
+    level: read
+    summary: "在美国的食品接触材料法规中检索"
+    desc: "只在美国市场 × 食品接触材料品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "美国食品接触材料对邻苯的限制"
+      - "美国这边食品接触材料要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_jp_electronics
+    server: reg
+    level: read
+    summary: "在日本的便携式电子法规中检索"
+    desc: "只在日本市场 × 便携式电子品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "日本便携式电子对邻苯的限制"
+      - "日本这边便携式电子要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_jp_toys
+    server: reg
+    level: read
+    summary: "在日本的玩具法规中检索"
+    desc: "只在日本市场 × 玩具品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "日本玩具对邻苯的限制"
+      - "日本这边玩具要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_jp_cosmetics
+    server: reg
+    level: read
+    summary: "在日本的化妆品法规中检索"
+    desc: "只在日本市场 × 化妆品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "日本化妆品对邻苯的限制"
+      - "日本这边化妆品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_jp_textiles
+    server: reg
+    level: read
+    summary: "在日本的纺织品法规中检索"
+    desc: "只在日本市场 × 纺织品品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "日本纺织品对邻苯的限制"
+      - "日本这边纺织品要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: search_jp_foodware
+    server: reg
+    level: read
+    summary: "在日本的食品接触材料法规中检索"
+    desc: "只在日本市场 × 食品接触材料品类这个子集内做语义检索，返回条款片段。仅当用户同时限定了市场和品类时用；缺任一项请用 search_regulation，否则会漏召回。"
+    args:
+      - {name: query, type: str, required: true, desc: "检索词"}
+      - {name: top_k, type: int, default: 5, desc: "返回条数，默认 5"}
+    returns: "JSON：{ok, hits:[...]}"
+    examples:
+      - "日本食品接触材料对邻苯的限制"
+      - "日本这边食品接触材料要查哪条"
+    tags: [retrieval, scoped]
+    confusable_with: [search_regulation]
+  - name: de_electronics_required_docs
+    server: reg
+    level: read
+    summary: "德国·便携式电子上架所需文件清单"
+    desc: "返回德国市场便携式电子品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "德国上架便携式电子要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: de_toys_required_docs
+    server: reg
+    level: read
+    summary: "德国·玩具上架所需文件清单"
+    desc: "返回德国市场玩具品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "德国上架玩具要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: de_cosmetics_required_docs
+    server: reg
+    level: read
+    summary: "德国·化妆品上架所需文件清单"
+    desc: "返回德国市场化妆品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "德国上架化妆品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: de_textiles_required_docs
+    server: reg
+    level: read
+    summary: "德国·纺织品上架所需文件清单"
+    desc: "返回德国市场纺织品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "德国上架纺织品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: de_foodware_required_docs
+    server: reg
+    level: read
+    summary: "德国·食品接触材料上架所需文件清单"
+    desc: "返回德国市场食品接触材料品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "德国上架食品接触材料要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: fr_electronics_required_docs
+    server: reg
+    level: read
+    summary: "法国·便携式电子上架所需文件清单"
+    desc: "返回法国市场便携式电子品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "法国上架便携式电子要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: fr_toys_required_docs
+    server: reg
+    level: read
+    summary: "法国·玩具上架所需文件清单"
+    desc: "返回法国市场玩具品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "法国上架玩具要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: fr_cosmetics_required_docs
+    server: reg
+    level: read
+    summary: "法国·化妆品上架所需文件清单"
+    desc: "返回法国市场化妆品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "法国上架化妆品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: fr_textiles_required_docs
+    server: reg
+    level: read
+    summary: "法国·纺织品上架所需文件清单"
+    desc: "返回法国市场纺织品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "法国上架纺织品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: fr_foodware_required_docs
+    server: reg
+    level: read
+    summary: "法国·食品接触材料上架所需文件清单"
+    desc: "返回法国市场食品接触材料品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "法国上架食品接触材料要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: us_electronics_required_docs
+    server: reg
+    level: read
+    summary: "美国·便携式电子上架所需文件清单"
+    desc: "返回美国市场便携式电子品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "美国上架便携式电子要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: us_toys_required_docs
+    server: reg
+    level: read
+    summary: "美国·玩具上架所需文件清单"
+    desc: "返回美国市场玩具品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "美国上架玩具要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: us_cosmetics_required_docs
+    server: reg
+    level: read
+    summary: "美国·化妆品上架所需文件清单"
+    desc: "返回美国市场化妆品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "美国上架化妆品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: us_textiles_required_docs
+    server: reg
+    level: read
+    summary: "美国·纺织品上架所需文件清单"
+    desc: "返回美国市场纺织品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "美国上架纺织品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: us_foodware_required_docs
+    server: reg
+    level: read
+    summary: "美国·食品接触材料上架所需文件清单"
+    desc: "返回美国市场食品接触材料品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "美国上架食品接触材料要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: jp_electronics_required_docs
+    server: reg
+    level: read
+    summary: "日本·便携式电子上架所需文件清单"
+    desc: "返回日本市场便携式电子品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "日本上架便携式电子要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: jp_toys_required_docs
+    server: reg
+    level: read
+    summary: "日本·玩具上架所需文件清单"
+    desc: "返回日本市场玩具品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "日本上架玩具要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: jp_cosmetics_required_docs
+    server: reg
+    level: read
+    summary: "日本·化妆品上架所需文件清单"
+    desc: "返回日本市场化妆品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "日本上架化妆品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: jp_textiles_required_docs
+    server: reg
+    level: read
+    summary: "日本·纺织品上架所需文件清单"
+    desc: "返回日本市场纺织品品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "日本上架纺织品要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: jp_foodware_required_docs
+    server: reg
+    level: read
+    summary: "日本·食品接触材料上架所需文件清单"
+    desc: "返回日本市场食品接触材料品类上架必须提交的文件与认证清单（含是否强制、出具方）。只要清单不判合规；判断某 SKU 缺什么用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, docs:[{name, mandatory, issuer, note}]}"
+    examples:
+      - "日本上架食品接触材料要交哪些文件"
+    tags: [checklist, market]
+    confusable_with: [find_missing_attachments]
+  - name: parse_pdf
+    server: doc
+    level: read
+    summary: "解析 PDF 为结构化文本"
+    desc: "整篇解析：按页返回文本、标题层级、页眉页脚标记。只关心某张表格时用 extract_table 更快更准；扫描件无文字层时改用 ocr_scanned_pdf。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: pages, type: str, default: "all", desc: "页码范围，如 1-5，默认全部"}
+    returns: "JSON：{ok, pages:[{no, text, headings:[]}], meta:{page_count, has_text_layer}}"
+    examples:
+      - "读一下这份规格书 PDF"
+      - "把这个 PDF 转成文字"
+    tags: [file, parse]
+    confusable_with: [extract_table, ocr_scanned_pdf]
+  - name: parse_docx
+    server: doc
+    level: read
+    summary: "解析 Word 文档为结构化文本"
+    desc: "保留段落层级与表格位置标记。旧版 .doc 需先 convert_to_pdf 或另存。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, blocks:[{type, text, style}], tables:[]}"
+    examples:
+      - "解析这个 Word 文档"
+      - "读一下这份 docx"
+    tags: [file, parse]
+  - name: parse_xlsx
+    server: doc
+    level: read
+    summary: "解析 Excel 工作簿"
+    desc: "按 sheet 返回单元格值、合并区域与公式结果。只需要某张表时用 extract_table。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: sheet, type: str, default: "", desc: "工作表名，默认第一个"}
+    returns: "JSON：{ok, sheets:[{name, rows:[[...]], merged:[]}]}"
+    examples:
+      - "读这个 Excel"
+      - "把工作簿内容导出来"
+    tags: [file, parse]
+    confusable_with: [extract_table]
+  - name: parse_pptx
+    server: doc
+    level: read
+    summary: "解析 PPT 文本与备注"
+    desc: "返回每页标题、正文与演讲者备注。只读文本层，不解析图表内数据；要提表格用 extract_table。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, slides:[{no, title, body, notes}]}"
+    examples:
+      - "读一下这份 PPT"
+    tags: [file, parse]
+  - name: parse_html
+    server: doc
+    level: read
+    summary: "解析 HTML 正文"
+    desc: "抽正文容器，去掉导航与广告，返回纯文本与标题结构。法规网页抓取后用这个清洗。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径或 URL"}
+    returns: "JSON：{ok, title, text, headings:[]}"
+    examples:
+      - "把抓下来的网页正文抽出来"
+    tags: [file, parse]
+  - name: parse_txt
+    server: doc
+    level: read
+    summary: "读取纯文本文件"
+    desc: "按行返回，自动处理 BOM 与常见编码（UTF-8/GBK）。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, lines:[], encoding}"
+    examples:
+      - "读一下这个 txt"
+    tags: [file, parse]
+  - name: extract_table
+    server: doc
+    level: read
+    summary: "从文档中抽取表格为二维结构"
+    desc: "定位并还原表格：合并单元格、跨页续表都会合并。用户问「表里第几行」「某个参数」时用本工具，不要用 parse_pdf 再让模型找。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: table_index, type: int, default: 0, desc: "第几张表，从 1 开始；0 表示全部"}
+      - {name: page, type: int, default: 0, desc: "限定页码，0 表示不限"}
+    returns: "JSON：{ok, tables:[{index, page, header:[], rows:[[...]], merged:[]}]}"
+    examples:
+      - "表格里第三行是什么参数"
+      - "PDF 里第三张表讲什么"
+    tags: [file, table]
+    confusable_with: [parse_pdf, extract_bom_table]
+  - name: extract_key_value
+    server: doc
+    level: read
+    summary: "抽取表单式键值对"
+    desc: "适用于「标签：值」或左右两列的表单页，返回键值映射。字段结构未知的规格表用 extract_spec_fields。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: page, type: int, default: 0, desc: "页码"}
+    returns: "JSON：{ok, pairs:{key: value}}"
+    examples:
+      - "把这份表单的字段抽出来"
+    tags: [file, extract]
+    confusable_with: [extract_spec_fields]
+  - name: extract_spec_fields
+    server: doc
+    level: read
+    summary: "抽取规格书中的标准参数"
+    desc: "识别额定电压、容量、尺寸、重量、材质等常见规格字段，输出规范化单位。非规格类文档用 extract_key_value。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: schema, type: str, default: "spec_default", desc: "目标字段模板名，默认 spec_default"}
+    returns: "JSON：{ok, fields:{field: {value, unit, confidence, source_page}}}"
+    examples:
+      - "把这份规格书的参数提出来"
+      - "电压容量这些参数在哪"
+    tags: [file, extract, spec]
+    confusable_with: [extract_key_value]
+  - name: extract_bom_table
+    server: doc
+    level: read
+    summary: "抽取物料清单（BOM）表"
+    desc: "识别 BOM 表头（料号/名称/材质/用量/供应商），返回结构化行。材质名会保留原始写法，规范化交给上游做别名映射。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, items:[{part_no, name, material_raw, qty, supplier}]}"
+    examples:
+      - "把这个产品的 BOM 提出来"
+      - "物料清单在哪张表"
+    tags: [file, extract, bom]
+    confusable_with: [extract_table]
+  - name: extract_label_fields
+    server: doc
+    level: read
+    summary: "抽取包装标签字段"
+    desc: "识别成分表、警示语、原产国、进口商、CE 标志等标签要素。图片标签用 ocr_label。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, label:{ingredients:[], warnings:[], origin, importer, marks:[]}}"
+    examples:
+      - "这个包装标签上都写了什么"
+      - "标签有没有 CE 标志"
+    tags: [file, extract, label]
+    confusable_with: [ocr_label]
+  - name: extract_signature_block
+    server: doc
+    level: read
+    summary: "定位签字与盖章区域"
+    desc: "返回签字人、日期、印章位置的坐标与置信度，用于判断文件是否已签署。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, signatures:[{page, bbox, signer, date, confidence}], seals:[]}"
+    examples:
+      - "这份文件签字了吗"
+      - "盖章在哪一页"
+    tags: [file, extract, signature]
+    confusable_with: [validate_signature]
+  - name: extract_dates
+    server: doc
+    level: read
+    summary: "抽取文档中的日期与有效期"
+    desc: "返回日期原文、标准化值、所在上下文。识别生效日、签发日、到期日。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, dates:[{raw, iso, kind, context}]}"
+    examples:
+      - "这份报告什么时候到期"
+      - "证书的有效期到哪天"
+    tags: [file, extract, date]
+  - name: extract_footnote
+    server: doc
+    level: read
+    summary: "抽取脚注与尾注"
+    desc: "脚注常含豁免条款与例外，判合规时不能漏。返回脚注文本与其锚定的正文位置。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, footnotes:[{marker, text, anchor_page}]}"
+    examples:
+      - "附录里的脚注写了什么"
+      - "有没有豁免说明"
+    tags: [file, extract]
+    confusable_with: [get_clause]
+  - name: extract_figure_caption
+    server: doc
+    level: read
+    summary: "抽取图注与图示说明"
+    desc: "返回图号、图注文字、所在页。图内文字需 OCR，用 ocr_image。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, figures:[{no, caption, page}]}"
+    examples:
+      - "这张图的说明是什么"
+    tags: [file, extract]
+  - name: ocr_image
+    server: doc
+    level: read
+    summary: "对图片做文字识别"
+    desc: "适用于清晰的截图、产品图、扫描质量较好的照片。返回文本块与坐标。多页扫描 PDF 用 ocr_scanned_pdf；手写体用 ocr_handwriting；包装标签结构化字段用 ocr_label。"
+    args:
+      - {name: path, type: str, required: true, desc: "图片路径"}
+      - {name: lang, type: str, default: "chi_sim+eng", desc: "语言，chi_sim/eng/jpn，默认 chi_sim+eng"}
+    returns: "JSON：{ok, blocks:[{text, bbox, confidence}], full_text}"
+    examples:
+      - "把这张产品图里的文字读出来"
+      - "图片上写了什么"
+    tags: [ocr]
+    confusable_with: [ocr_label, ocr_scanned_pdf]
+  - name: ocr_scanned_pdf
+    server: doc
+    level: read
+    summary: "对无文字层的扫描 PDF 做 OCR"
+    desc: "逐页识别并保留页码。注意：OCR 结果会有错字，法条引用场景不建议直接用（见 D3 红线）。"
+    args:
+      - {name: path, type: str, required: true, desc: "PDF 路径"}
+      - {name: pages, type: str, default: "all", desc: "页码范围"}
+    returns: "JSON：{ok, pages:[{no, text, avg_confidence}]}"
+    examples:
+      - "扫描件里那行小字写的什么"
+      - "这个 PDF 是图片版，帮我识别"
+    tags: [ocr, pdf]
+    confusable_with: [parse_pdf, ocr_image]
+  - name: ocr_handwriting
+    server: doc
+    level: read
+    summary: "识别手写文字"
+    desc: "仅用于签名、批注等手写内容，准确率明显低于印刷体，结果需人工复核。"
+    args:
+      - {name: path, type: str, required: true, desc: "图片路径"}
+    returns: "JSON：{ok, text, confidence, needs_review}"
+    examples:
+      - "手写的备注是什么"
+    tags: [ocr]
+  - name: ocr_label
+    server: doc
+    level: read
+    summary: "识别包装标签并结构化"
+    desc: "在 OCR 基础上按标签模板抽成分表、警示语、原产国等字段。文件版标签用 extract_label_fields。"
+    args:
+      - {name: path, type: str, required: true, desc: "图片路径"}
+      - {name: template, type: str, default: "eu_general", desc: "标签模板名，默认 eu_general"}
+    returns: "JSON：{ok, fields:{ingredients:[], warnings:[], origin, marks:[]}, raw_text}"
+    examples:
+      - "拍一下包装标签，看成分和警示语"
+    tags: [ocr, label]
+    confusable_with: [extract_label_fields]
+  - name: detect_language
+    server: doc
+    level: read
+    summary: "检测文本语言"
+    desc: "返回语言代码与置信度，用于判断是否需要翻译。只判语种不做翻译；要译文用 translate_text。"
+    args:
+      - {name: text, type: str, required: true, desc: "待检测文本或文件路径"}
+    returns: "JSON：{ok, lang, confidence}"
+    examples:
+      - "这段是德语吗"
+    tags: [text]
+  - name: translate_text
+    server: doc
+    level: read
+    summary: "翻译文本"
+    desc: "法规翻译要求保留条款编号与限量值原样，本工具会标记不可翻译片段。"
+    args:
+      - {name: text, type: str, required: true, desc: "待翻译文本"}
+      - {name: target, type: str, default: "zh", desc: "目标语言，默认 zh"}
+      - {name: glossary, type: str, default: "regulatory", desc: "术语表名，保证译名一致"}
+    returns: "JSON：{ok, text, protected_spans:[]}"
+    examples:
+      - "把这条德语条款翻成中文"
+    tags: [text, translate]
+  - name: normalize_units
+    server: doc
+    level: read
+    summary: "单位规范化"
+    desc: "把 ppm、mg/kg、% 等统一换算到可比较的基准，返回换算过程。判限量时必须先换算。"
+    args:
+      - {name: value, type: str, required: true, desc: "带单位的数值，如 90 ppm"}
+      - {name: target, type: str, default: "mg/kg", desc: "目标单位"}
+    returns: "JSON：{ok, value, unit, converted, note}"
+    examples:
+      - "90 ppm 等于多少 mg/kg"
+    tags: [text, unit]
+  - name: convert_currency
+    server: doc
+    level: read
+    summary: "货币换算"
+    desc: "用固定汇率表换算，返回汇率与日期。财务口径以当日汇率为准，本工具仅供估算。"
+    args:
+      - {name: amount, type: float, required: true, desc: "金额"}
+      - {name: from_cur, type: str, required: true, desc: "源币种"}
+      - {name: to_cur, type: str, required: true, desc: "目标币种"}
+    returns: "JSON：{ok, amount, rate, rate_date, converted}"
+    examples:
+      - "这批货值多少人民币"
+    tags: [finance]
+  - name: convert_to_pdf
+    server: doc
+    level: write
+    summary: "把文档转换为 PDF"
+    desc: "会产生新文件，属写操作。转换后路径在返回里，可用于后续归档。"
+    args:
+      - {name: path, type: str, required: true, desc: "源文件路径"}
+      - {name: out_dir, type: str, default: "data/filings", desc: "输出目录"}
+    returns: "JSON：{ok, out_path}"
+    examples:
+      - "把这份 Word 转成 PDF"
+    tags: [convert, write]
+  - name: convert_to_markdown
+    server: doc
+    level: read
+    summary: "文档转 Markdown"
+    desc: "保留标题层级与表格结构，便于人工校对与切分。只转格式不改内容；要 PDF 用 convert_to_pdf。"
+    args:
+      - {name: path, type: str, required: true, desc: "源文件路径"}
+    returns: "JSON：{ok, markdown}"
+    examples:
+      - "转成 markdown 方便看结构"
+    tags: [convert]
+  - name: get_file_meta
+    server: doc
+    level: read
+    summary: "取文件元信息"
+    desc: "返回大小、类型、页数、修改时间、哈希。判断附件是否被替换时用 validate_checksum。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, size, mime, page_count, mtime, sha256}"
+    examples:
+      - "这个文件多大"
+      - "这份 PDF 有几页"
+    tags: [file, meta]
+    confusable_with: [validate_checksum]
+  - name: check_file_type
+    server: doc
+    level: read
+    summary: "校验文件真实类型"
+    desc: "按魔数判断，防止 .pdf 实际是压缩包。上传附件后先过这一关。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, declared, actual, match}"
+    examples:
+      - "这个文件格式对不对"
+    tags: [file, validate]
+  - name: validate_checksum
+    server: doc
+    level: read
+    summary: "校验文件哈希是否与登记一致"
+    desc: "与附件登记时的 sha256 比对，判断文件是否被替换或损坏。只校验不修复；不一致需重新收件。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: expected, type: str, default: "", desc: "期望哈希，为空则查登记表"}
+    returns: "JSON：{ok, match, expected, actual}"
+    examples:
+      - "这份附件是不是原始版本"
+      - "文件有没有被改过"
+    tags: [file, validate]
+    confusable_with: [get_file_meta]
+  - name: list_attachments
+    server: doc
+    level: read
+    summary: "列出目录或案件下的附件"
+    desc: "返回文件名、类型、大小、是否已解析。批量处理前先看清单；某 SKU 缺哪些附件用 find_missing_attachments。"
+    args:
+      - {name: path, type: str, default: "", desc: "目录或案件 id"}
+      - {name: ext, type: str, default: "", desc: "按扩展名过滤，如 pdf"}
+    returns: "JSON：{ok, files:[{name, path, ext, size, parsed}]}"
+    examples:
+      - "这个案子的附件都有哪些"
+    tags: [file]
+    confusable_with: [get_attachment_status]
+  - name: merge_pdfs
+    server: doc
+    level: write
+    summary: "合并多个 PDF"
+    desc: "按给定顺序合并，保留书签。写操作，会产生新文件；只拆不并用 split_pdf。"
+    args:
+      - {name: paths, type: list, required: true, desc: "PDF 路径列表，按顺序"}
+      - {name: out_path, type: str, required: true, desc: "输出路径"}
+    returns: "JSON：{ok, out_path, page_count}"
+    examples:
+      - "把三份 PDF 合成一份"
+    tags: [file, write]
+  - name: split_pdf
+    server: doc
+    level: write
+    summary: "拆分 PDF"
+    desc: "按页码范围拆成多个文件，用于把申报单与附件分离。写操作；只想看页数用 get_file_meta。"
+    args:
+      - {name: path, type: str, required: true, desc: "源 PDF"}
+      - {name: ranges, type: list, required: true, desc: "页码范围列表，如 [1-3, 4-6]"}
+    returns: "JSON：{ok, outputs:[]}"
+    examples:
+      - "把申报单和附件拆开"
+    tags: [file, write]
+  - name: redact_pii
+    server: doc
+    level: write
+    summary: "脱敏个人信息"
+    desc: "遮蔽姓名、电话、地址、证件号，返回脱敏后的副本与命中项统计。外发前必须执行。"
+    args:
+      - {name: path, type: str, required: true, desc: "源文件"}
+      - {name: fields, type: list, default: [], desc: "指定字段，默认全部"}
+    returns: "JSON：{ok, out_path, redacted_count, hits:[{type, page}]}"
+    examples:
+      - "把这份文件里的个人信息去掉"
+      - "脱敏后再发给我"
+    tags: [privacy, write]
+  - name: get_document_outline
+    server: doc
+    level: read
+    summary: "取文档目录结构"
+    desc: "返回标题树与页码，用于判断该读哪几页，避免全文解析浪费上下文。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, outline:[{level, title, page}]}"
+    examples:
+      - "这份法规的目录结构"
+      - "哪一章讲重金属"
+    tags: [file, structure]
+    confusable_with: [parse_pdf]
+  - name: get_page_text
+    server: doc
+    level: read
+    summary: "取单页文本"
+    desc: "只读指定页，适合已定位页码后精读。整篇解析用 parse_pdf。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: page, type: int, required: true, desc: "页码，从 1 开始"}
+    returns: "JSON：{ok, page, text}"
+    examples:
+      - "第 12 页写的什么"
+    tags: [file, page]
+    confusable_with: [parse_pdf]
+  - name: search_in_document
+    server: doc
+    level: read
+    summary: "在单个文档内做关键词检索"
+    desc: "返回命中页与上下文窗口，不做语义匹配。跨法规语义检索用 search_regulation。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: keyword, type: str, required: true, desc: "关键词或正则"}
+    returns: "JSON：{ok, hits:[{page, snippet, offset}]}"
+    examples:
+      - "这份文件里哪提到镉"
+      - "在第几页写了 UN38.3"
+    tags: [file, search]
+    confusable_with: [search_regulation]
+  - name: get_embedded_images
+    server: doc
+    level: read
+    summary: "导出文档内嵌图片"
+    desc: "导出文档内嵌图片及页码，供后续 OCR 或人工核对。只取图不识别文字，识别用 ocr_image。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: out_dir, type: str, default: "data/filings/images", desc: "导出目录"}
+    returns: "JSON：{ok, images:[{page, out_path, width, height}]}"
+    examples:
+      - "把文档里的图都取出来"
+    tags: [file, image]
+    confusable_with: [ocr_image]
+  - name: compare_documents
+    server: doc
+    level: read
+    summary: "对比两份文档的差异"
+    desc: "按段落/表格级别对齐，返回新增、删除、修改。法规新旧版本对比用 diff_versions（结构化更准）。"
+    args:
+      - {name: path_a, type: str, required: true, desc: "基准文档"}
+      - {name: path_b, type: str, required: true, desc: "对比文档"}
+    returns: "JSON：{ok, added:[], removed:[], modified:[{a, b}]}"
+    examples:
+      - "这两份规格书有什么不同"
+    tags: [file, diff]
+    confusable_with: [diff_versions]
+  - name: diff_documents
+    server: doc
+    level: read
+    summary: "生成文档差异报告"
+    desc: "在 compare_documents 基础上输出人类可读的差异摘要与统计，适合直接给用户看。"
+    args:
+      - {name: path_a, type: str, required: true, desc: "基准文档"}
+      - {name: path_b, type: str, required: true, desc: "对比文档"}
+    returns: "JSON：{ok, summary, stats:{added, removed, modified}}"
+    examples:
+      - "出一份差异报告"
+    tags: [file, diff]
+    confusable_with: [compare_documents]
+  - name: validate_form_completeness
+    server: doc
+    level: read
+    summary: "检查表单必填项是否缺失"
+    desc: "按表单模板逐项检查，返回缺失字段与页码。只查完整性，不查内容真伪。"
+    args:
+      - {name: path, type: str, required: true, desc: "表单文件"}
+      - {name: template, type: str, default: "", desc: "模板名，默认从文件名推断"}
+    returns: "JSON：{ok, missing:[{field, page, required}], filled_count}"
+    examples:
+      - "这份申报单有没有漏填"
+      - "表单填全了吗"
+    tags: [validate, form]
+    confusable_with: [validate_filing]
+  - name: validate_signature
+    server: doc
+    level: read
+    summary: "校验签字有效性"
+    desc: "检查签字区域是否有笔迹、签字人是否在授权名单内、日期是否在有效期内。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: expected_signer, type: str, default: "", desc: "期望签字人"}
+    returns: "JSON：{ok, valid, signer, date, reasons:[]}"
+    examples:
+      - "这个签字有效吗"
+      - "是不是本人签的"
+    tags: [validate, signature]
+    confusable_with: [extract_signature_block]
+  - name: validate_seal
+    server: doc
+    level: read
+    summary: "校验印章"
+    desc: "比对印章模板库，返回匹配公司与置信度。只判印章真伪，不判文件内容是否合规。"
+    args:
+      - {name: path, type: str, required: true, desc: "文件路径"}
+    returns: "JSON：{ok, matched_org, confidence, bbox}"
+    examples:
+      - "这个章是哪家公司的"
+    tags: [validate, seal]
+  - name: material_substances
+    server: graph
+    level: read
+    summary: "查某材质含有的受限物质"
+    desc: "沿 CONTAINS 边返回物质名、CAS、限量依据。这是图谱的第一跳；要一路走到条款与认证用 query_applicable_clauses。"
+    args:
+      - {name: material, type: str, required: true, desc: "材质规范名"}
+    returns: "JSON：{ok, material, substances:[{name, cas_no, clause_ids:[]}]}"
+    examples:
+      - "这个材质里有哪些受限物质"
+      - "ABS 含什么有害物质"
+    tags: [graph, hop1]
+    confusable_with: [query_applicable_clauses]
+  - name: clause_requires_cert
+    server: graph
+    level: read
+    summary: "查条款要求的认证"
+    desc: "沿 REQUIRES_CERT 边返回认证名与出具方，并标注该认证在哪些市场有效。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "条款 id"}
+    returns: "JSON：{ok, clause_id, certs:[{name, issuer, markets:[]}]}"
+    examples:
+      - "这条款要求什么认证"
+      - "REACH 第 23 条要什么证书"
+    tags: [graph, hop2]
+    confusable_with: [cert_path]
+  - name: clause_applies_to
+    server: graph
+    level: read
+    summary: "查条款适用的品类"
+    desc: "沿 APPLIES_TO 边返回品类列表。判断某条款是否管这个产品时用。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "条款 id"}
+    returns: "JSON：{ok, clause_id, categories:[]}"
+    examples:
+      - "这条款管玩具吗"
+      - "这个条款适用哪些品类"
+    tags: [graph]
+  - name: cert_path
+    server: graph
+    level: read
+    summary: "查认证在目标市场是否被承认及获取路径"
+    desc: "返回该认证在指定市场是否有效、等效替代认证、签发机构与办理路径。用户问「这个认证在 X 国认不认」时用；问「要准备哪些认证」用 query_applicable_clauses。"
+    args:
+      - {name: cert, type: str, required: true, desc: "认证名，如 UN38.3"}
+      - {name: market, type: str, required: true, desc: "目标市场代码"}
+    returns: "JSON：{ok, cert, market, accepted, equivalents:[], issuer, path:[{step, org, days}]}"
+    examples:
+      - "UN38.3 在日本认吗"
+      - "这个认证美国承认吗"
+    tags: [graph, cert]
+    confusable_with: [query_applicable_clauses]
+  - name: supersedes_chain
+    server: graph
+    level: read
+    summary: "查法规版本取代链"
+    desc: "沿 SUPERSEDES 边遍历，返回从旧到新的条款序列。用于确认「现在还有效的是哪一版」。"
+    args:
+      - {name: doc_id, type: str, required: true, desc: "法规 id"}
+      - {name: max_hops, type: int, default: 5, desc: "最大跳数，默认 5"}
+    returns: "JSON：{ok, chain:[{clause_id, version, effective_from, effective_to}]}"
+    examples:
+      - "这个条款被哪一版取代了"
+      - "现在有效的是哪一版"
+    tags: [graph, version]
+    confusable_with: [list_versions]
+  - name: cited_by
+    server: graph
+    level: read
+    summary: "查谁引用了该条款"
+    desc: "反向 CITES 边，返回引用它的条款与其他法规。改一条会牵动哪些地方，靠这个。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "条款 id"}
+    returns: "JSON：{ok, cited_by:[{clause_id, doc_id, context}]}"
+    examples:
+      - "哪些条款引用了这一条"
+      - "改这条会影响谁"
+    tags: [graph, reverse]
+  - name: clause_cites
+    server: graph
+    level: read
+    summary: "查该条款引用了谁"
+    desc: "正向 CITES 边，返回被引条款。读一条款时需要连带看的上下文。"
+    args:
+      - {name: clause_id, type: str, required: true, desc: "条款 id"}
+    returns: "JSON：{ok, cites:[{clause_id, doc_id}]}"
+    examples:
+      - "这条款引用了哪些条款"
+    tags: [graph]
+    confusable_with: [cited_by]
+  - name: explain_path
+    server: graph
+    level: read
+    summary: "解释两个实体之间的图路径"
+    desc: "返回从起点到终点的最短路径与每一跳的边类型，用于向用户解释「为什么这条法规管到这个产品」。"
+    args:
+      - {name: from_id, type: str, required: true, desc: "起点，格式 type:name，如 material:ABS"}
+      - {name: to_id, type: str, required: true, desc: "终点，如 clause:eu_reach_annex17#..."}
+    returns: "JSON：{ok, path:[{node, type}], edges:[]}"
+    examples:
+      - "为什么这条法规管到这个产品"
+      - "它们之间怎么连上的"
+    tags: [graph, explain]
+  - name: category_materials
+    server: graph
+    level: read
+    summary: "查品类下的材质清单"
+    desc: "沿 HAS_MATERIAL 边返回该品类的全部材质，用于新商品建档时选规范名。"
+    args:
+      - {name: category, type: str, required: true, desc: "品类中文名"}
+    returns: "JSON：{ok, category, materials:[{name, aliases:[]}]}"
+    examples:
+      - "玩具品类有哪些材质"
+      - "电子品类里常见的材料"
+    tags: [graph, catalog]
+  - name: market_certs
+    server: graph
+    level: read
+    summary: "查某市场承认的全部认证"
+    desc: "返回该市场 VALID_IN 的全部认证，含出具方与强制性标记。按品类收窄用 certs_{market}_{category}。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+    returns: "JSON：{ok, market, certs:[{name, issuer, mandatory}]}"
+    examples:
+      - "德国承认哪些认证"
+      - "日本市场认可的证书有哪些"
+    tags: [graph, cert]
+    confusable_with: [market_requirements_de]
+  - name: cert_path_de
+    server: graph
+    level: read
+    summary: "查认证在德国的承认情况"
+    desc: "固定德国市场，返回认证是否有效、等效替代与办理路径。跨市场对比不要用本工具，用 compare_clause_across_markets。"
+    args:
+      - {name: cert, type: str, required: true, desc: "认证名"}
+    returns: "JSON：{ok, cert, market, accepted, equivalents:[], path:[]}"
+    examples:
+      - "这个认证在德国能用吗"
+    tags: [graph, cert, scoped]
+    confusable_with: [cert_path]
+  - name: cert_path_fr
+    server: graph
+    level: read
+    summary: "查认证在法国的承认情况"
+    desc: "固定法国市场，返回认证是否有效、等效替代与办理路径。跨市场对比不要用本工具，用 compare_clause_across_markets。"
+    args:
+      - {name: cert, type: str, required: true, desc: "认证名"}
+    returns: "JSON：{ok, cert, market, accepted, equivalents:[], path:[]}"
+    examples:
+      - "这个认证在法国能用吗"
+    tags: [graph, cert, scoped]
+    confusable_with: [cert_path]
+  - name: cert_path_us
+    server: graph
+    level: read
+    summary: "查认证在美国的承认情况"
+    desc: "固定美国市场，返回认证是否有效、等效替代与办理路径。跨市场对比不要用本工具，用 compare_clause_across_markets。"
+    args:
+      - {name: cert, type: str, required: true, desc: "认证名"}
+    returns: "JSON：{ok, cert, market, accepted, equivalents:[], path:[]}"
+    examples:
+      - "这个认证在美国能用吗"
+    tags: [graph, cert, scoped]
+    confusable_with: [cert_path]
+  - name: cert_path_jp
+    server: graph
+    level: read
+    summary: "查认证在日本的承认情况"
+    desc: "固定日本市场，返回认证是否有效、等效替代与办理路径。跨市场对比不要用本工具，用 compare_clause_across_markets。"
+    args:
+      - {name: cert, type: str, required: true, desc: "认证名"}
+    returns: "JSON：{ok, cert, market, accepted, equivalents:[], path:[]}"
+    examples:
+      - "这个认证在日本能用吗"
+    tags: [graph, cert, scoped]
+    confusable_with: [cert_path]
+  - name: applicable_electronics
+    server: graph
+    level: read
+    summary: "查便携式电子品类在某市场的适用条款"
+    desc: "固定便携式电子品类，按市场营销 APPLIES_TO，返回适用条款与认证。已知具体材质时用 query_applicable_clauses，命中更准。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+    returns: "JSON：{ok, category, market, clauses:[], required_certs:[]}"
+    examples:
+      - "便携式电子在德国要符合哪些条款"
+    tags: [graph, category]
+    confusable_with: [query_applicable_clauses]
+  - name: substances_electronics
+    server: graph
+    level: read
+    summary: "查便携式电子品类的受限物质"
+    desc: "聚合便携式电子品类全部材质的受限物质，去重后返回。用于品级摸底，不针对单个商品。"
+    args: []
+    returns: "JSON：{ok, category, substances:[{name, cas_no, clause_ids:[]}]}"
+    examples:
+      - "便携式电子品类要盯哪些物质"
+    tags: [graph, category]
+  - name: applicable_toys
+    server: graph
+    level: read
+    summary: "查玩具品类在某市场的适用条款"
+    desc: "固定玩具品类，按市场营销 APPLIES_TO，返回适用条款与认证。已知具体材质时用 query_applicable_clauses，命中更准。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+    returns: "JSON：{ok, category, market, clauses:[], required_certs:[]}"
+    examples:
+      - "玩具在德国要符合哪些条款"
+    tags: [graph, category]
+    confusable_with: [query_applicable_clauses]
+  - name: substances_toys
+    server: graph
+    level: read
+    summary: "查玩具品类的受限物质"
+    desc: "聚合玩具品类全部材质的受限物质，去重后返回。用于品级摸底，不针对单个商品。"
+    args: []
+    returns: "JSON：{ok, category, substances:[{name, cas_no, clause_ids:[]}]}"
+    examples:
+      - "玩具品类要盯哪些物质"
+    tags: [graph, category]
+  - name: applicable_cosmetics
+    server: graph
+    level: read
+    summary: "查化妆品品类在某市场的适用条款"
+    desc: "固定化妆品品类，按市场营销 APPLIES_TO，返回适用条款与认证。已知具体材质时用 query_applicable_clauses，命中更准。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+    returns: "JSON：{ok, category, market, clauses:[], required_certs:[]}"
+    examples:
+      - "化妆品在德国要符合哪些条款"
+    tags: [graph, category]
+    confusable_with: [query_applicable_clauses]
+  - name: substances_cosmetics
+    server: graph
+    level: read
+    summary: "查化妆品品类的受限物质"
+    desc: "聚合化妆品品类全部材质的受限物质，去重后返回。用于品级摸底，不针对单个商品。"
+    args: []
+    returns: "JSON：{ok, category, substances:[{name, cas_no, clause_ids:[]}]}"
+    examples:
+      - "化妆品品类要盯哪些物质"
+    tags: [graph, category]
+  - name: applicable_textiles
+    server: graph
+    level: read
+    summary: "查纺织品品类在某市场的适用条款"
+    desc: "固定纺织品品类，按市场营销 APPLIES_TO，返回适用条款与认证。已知具体材质时用 query_applicable_clauses，命中更准。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+    returns: "JSON：{ok, category, market, clauses:[], required_certs:[]}"
+    examples:
+      - "纺织品在德国要符合哪些条款"
+    tags: [graph, category]
+    confusable_with: [query_applicable_clauses]
+  - name: substances_textiles
+    server: graph
+    level: read
+    summary: "查纺织品品类的受限物质"
+    desc: "聚合纺织品品类全部材质的受限物质，去重后返回。用于品级摸底，不针对单个商品。"
+    args: []
+    returns: "JSON：{ok, category, substances:[{name, cas_no, clause_ids:[]}]}"
+    examples:
+      - "纺织品品类要盯哪些物质"
+    tags: [graph, category]
+  - name: applicable_foodware
+    server: graph
+    level: read
+    summary: "查食品接触材料品类在某市场的适用条款"
+    desc: "固定食品接触材料品类，按市场营销 APPLIES_TO，返回适用条款与认证。已知具体材质时用 query_applicable_clauses，命中更准。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+    returns: "JSON：{ok, category, market, clauses:[], required_certs:[]}"
+    examples:
+      - "食品接触材料在德国要符合哪些条款"
+    tags: [graph, category]
+    confusable_with: [query_applicable_clauses]
+  - name: substances_foodware
+    server: graph
+    level: read
+    summary: "查食品接触材料品类的受限物质"
+    desc: "聚合食品接触材料品类全部材质的受限物质，去重后返回。用于品级摸底，不针对单个商品。"
+    args: []
+    returns: "JSON：{ok, category, substances:[{name, cas_no, clause_ids:[]}]}"
+    examples:
+      - "食品接触材料品类要盯哪些物质"
+    tags: [graph, category]
+  - name: certs_de_electronics
+    server: graph
+    level: read
+    summary: "德国·便携式电子品类要求的认证集合"
+    desc: "返回德国市场便携式电子品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "德国的便携式电子要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_de_toys
+    server: graph
+    level: read
+    summary: "德国·玩具品类要求的认证集合"
+    desc: "返回德国市场玩具品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "德国的玩具要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_de_cosmetics
+    server: graph
+    level: read
+    summary: "德国·化妆品品类要求的认证集合"
+    desc: "返回德国市场化妆品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "德国的化妆品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_de_textiles
+    server: graph
+    level: read
+    summary: "德国·纺织品品类要求的认证集合"
+    desc: "返回德国市场纺织品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "德国的纺织品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_de_foodware
+    server: graph
+    level: read
+    summary: "德国·食品接触材料品类要求的认证集合"
+    desc: "返回德国市场食品接触材料品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "德国的食品接触材料要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_fr_electronics
+    server: graph
+    level: read
+    summary: "法国·便携式电子品类要求的认证集合"
+    desc: "返回法国市场便携式电子品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "法国的便携式电子要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_fr_toys
+    server: graph
+    level: read
+    summary: "法国·玩具品类要求的认证集合"
+    desc: "返回法国市场玩具品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "法国的玩具要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_fr_cosmetics
+    server: graph
+    level: read
+    summary: "法国·化妆品品类要求的认证集合"
+    desc: "返回法国市场化妆品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "法国的化妆品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_fr_textiles
+    server: graph
+    level: read
+    summary: "法国·纺织品品类要求的认证集合"
+    desc: "返回法国市场纺织品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "法国的纺织品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_fr_foodware
+    server: graph
+    level: read
+    summary: "法国·食品接触材料品类要求的认证集合"
+    desc: "返回法国市场食品接触材料品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "法国的食品接触材料要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_us_electronics
+    server: graph
+    level: read
+    summary: "美国·便携式电子品类要求的认证集合"
+    desc: "返回美国市场便携式电子品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "美国的便携式电子要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_us_toys
+    server: graph
+    level: read
+    summary: "美国·玩具品类要求的认证集合"
+    desc: "返回美国市场玩具品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "美国的玩具要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_us_cosmetics
+    server: graph
+    level: read
+    summary: "美国·化妆品品类要求的认证集合"
+    desc: "返回美国市场化妆品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "美国的化妆品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_us_textiles
+    server: graph
+    level: read
+    summary: "美国·纺织品品类要求的认证集合"
+    desc: "返回美国市场纺织品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "美国的纺织品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_us_foodware
+    server: graph
+    level: read
+    summary: "美国·食品接触材料品类要求的认证集合"
+    desc: "返回美国市场食品接触材料品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "美国的食品接触材料要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_jp_electronics
+    server: graph
+    level: read
+    summary: "日本·便携式电子品类要求的认证集合"
+    desc: "返回日本市场便携式电子品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "日本的便携式电子要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_jp_toys
+    server: graph
+    level: read
+    summary: "日本·玩具品类要求的认证集合"
+    desc: "返回日本市场玩具品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "日本的玩具要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_jp_cosmetics
+    server: graph
+    level: read
+    summary: "日本·化妆品品类要求的认证集合"
+    desc: "返回日本市场化妆品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "日本的化妆品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_jp_textiles
+    server: graph
+    level: read
+    summary: "日本·纺织品品类要求的认证集合"
+    desc: "返回日本市场纺织品品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "日本的纺织品要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: certs_jp_foodware
+    server: graph
+    level: read
+    summary: "日本·食品接触材料品类要求的认证集合"
+    desc: "返回日本市场食品接触材料品类可能要求的认证（去重，含强制性标记），不代表某商品已持有。判断某 SKU 缺证用 find_missing_attachments。"
+    args: []
+    returns: "JSON：{ok, market, category, certs:[{name, mandatory, issuer}]}"
+    examples:
+      - "日本的食品接触材料要哪些认证"
+    tags: [graph, cert, scoped]
+    confusable_with: [find_missing_attachments]
+  - name: get_product
+    server: catalog
+    level: read
+    summary: "按 SKU 取商品完整档案"
+    desc: "返回名称、品类、材质、原产国、目标市场、已附材料、已持认证。只想知道材质时用 list_bom；不知道 SKU 时用 list_products。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+    returns: "JSON：{ok, product:{sku, name, category, materials:[], markets:[], attachments:{}, certs_held:[]}}"
+    examples:
+      - "给我讲讲 SKU EL-4410"
+      - "查一下这个商品的档案"
+    tags: [catalog, product]
+    confusable_with: [list_bom, list_products]
+  - name: list_products
+    server: catalog
+    level: read
+    summary: "列出商品，可按品类或市场过滤"
+    desc: "SKU 查不到、需要给用户候选时用。返回精简字段，完整档案用 get_product。"
+    args:
+      - {name: category, type: str, default: "", desc: "品类中文名"}
+      - {name: market, type: str, default: "", desc: "目标市场代码"}
+      - {name: limit, type: int, default: 20, desc: "最多返回条数，默认 20"}
+    returns: "JSON：{ok, count, products:[{sku, name, category}]}"
+    examples:
+      - "有哪些玩具"
+      - "卖德国的商品都有哪些"
+    tags: [catalog, list]
+    confusable_with: [get_product]
+  - name: list_bom
+    server: catalog
+    level: read
+    summary: "取商品的材质清单"
+    desc: "只返回 materials，返回的规范名可直接作为 query_applicable_clauses 的 material 参数。要完整档案用 get_product。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+    returns: "JSON：{ok, sku, materials:[], materials_declared:[]}"
+    examples:
+      - "这个 SKU 用什么材料做的"
+      - "它的材质清单是什么"
+    tags: [catalog, bom]
+    confusable_with: [get_product]
+  - name: get_attachment_status
+    server: catalog
+    level: read
+    summary: "查某 SKU 的附件齐备情况"
+    desc: "返回每类附件的已收/缺失状态与到期提醒。判断缺证用 find_missing_attachments（结合法规要求）。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+    returns: "JSON：{ok, sku, attachments:{name: {present, updated_at, expires_at}}}"
+    examples:
+      - "查一下这个 SKU 的证书附件齐不齐"
+      - "附件还缺哪些"
+    tags: [catalog, attachment]
+    confusable_with: [find_missing_attachments]
+  - name: get_certs_held
+    server: catalog
+    level: read
+    summary: "查商品实际持有的认证"
+    desc: "只返回已持有清单。要求哪些认证由法规侧决定，用 query_applicable_clauses 或 certs_{market}_{category}。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+    returns: "JSON：{ok, sku, certs_held:[{name, valid_until, issuer}]}"
+    examples:
+      - "这个商品已经有哪些证"
+      - "手上有哪些认证"
+    tags: [catalog, cert]
+    confusable_with: [query_applicable_clauses]
+  - name: search_products_by_material
+    server: catalog
+    level: read
+    summary: "按材质反查商品"
+    desc: "用于影响面分析：某材质出问题，哪些 SKU 受影响。跨租户查询需特权，本工具仅当前租户。"
+    args:
+      - {name: material, type: str, required: true, desc: "材质规范名"}
+    returns: "JSON：{ok, material, products:[{sku, name}]}"
+    examples:
+      - "哪些产品用了这个材质"
+      - "含锂电池的商品有哪些"
+    tags: [catalog, reverse]
+  - name: get_supplier
+    server: catalog
+    level: read
+    summary: "查供应商信息"
+    desc: "返回名称、国别、审核状态与历史供货 SKU。要该供应商的完整商品清单用 get_supplier_products。"
+    args:
+      - {name: supplier, type: str, required: true, desc: "供应商名或 id"}
+    returns: "JSON：{ok, supplier:{name, country, audited, skus:[]}}"
+    examples:
+      - "这个供应商审过吗"
+      - "谁供的货"
+    tags: [catalog, supplier]
+  - name: get_supplier_products
+    server: catalog
+    level: read
+    summary: "查某供应商供应的商品"
+    desc: "供应商出问题时评估影响范围用。返回 SKU 与品类，不含合规状态；要合规状态用 list_skus_ 系列。"
+    args:
+      - {name: supplier, type: str, required: true, desc: "供应商名或 id"}
+    returns: "JSON：{ok, supplier, products:[{sku, name, category}]}"
+    examples:
+      - "这家供应商还供了哪些货"
+    tags: [catalog, supplier]
+    confusable_with: [get_supplier]
+  - name: get_product_history
+    server: catalog
+    level: read
+    summary: "查商品档案的变更历史"
+    desc: "返回字段级变更记录（谁、何时、改了什么）。用于追溯「这个材质是什么时候改的」。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: limit, type: int, default: 20, desc: "最近多少条，默认 20"}
+    returns: "JSON：{ok, sku, changes:[{at, actor, field, before, after}]}"
+    examples:
+      - "这个商品资料什么时候改过"
+      - "材质是谁改的"
+    tags: [catalog, history]
+  - name: get_sku_timeline
+    server: catalog
+    level: read
+    summary: "商品全生命周期时间线"
+    desc: "把建档、附件更新、判定、申报四类事件汇成一条时间线。要看字段级改动用 get_product_history。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+    returns: "JSON：{ok, sku, events:[{at, type, summary}]}"
+    examples:
+      - "这个商品从头到尾经历了什么"
+    tags: [catalog, history]
+    confusable_with: [get_product_history]
+  - name: compare_products
+    server: catalog
+    level: read
+    summary: "对比两个商品的档案差异"
+    desc: "返回两个 SKU 在材质、市场、附件上的差异。只比对不判定；能否复用结论还要重跑合规检查。"
+    args:
+      - {name: sku_a, type: str, required: true, desc: "商品 A"}
+      - {name: sku_b, type: str, required: true, desc: "商品 B"}
+    returns: "JSON：{ok, diff:{materials:{only_a:[], only_b:[]}, markets:{}, attachments:{}}}"
+    examples:
+      - "这两个商品有什么不同"
+      - "能不能套用上次的结论"
+    tags: [catalog, compare]
+  - name: find_missing_attachments
+    server: catalog
+    level: read
+    summary: "按法规要求算某 SKU 还缺什么材料"
+    desc: "结合目标市场要求与已收附件，返回缺失清单与优先级。这是「缺什么」的核心工具，不是简单查状态。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: market, type: str, default: "", desc: "限定市场，为空则按商品目标市场逐个算"}
+    returns: "JSON：{ok, sku, missing:[{market, item, mandatory, blocking}], complete}"
+    examples:
+      - "这个产品还缺什么材料才能上架"
+      - "德国市场还差哪些文件"
+    tags: [catalog, gap, primary]
+    confusable_with: [get_attachment_status, certs_de_toys]
+  - name: get_category_stats
+    server: catalog
+    level: read
+    summary: "统计某品类的商品与合规状态"
+    desc: "返回 SKU 数、缺证数与平均整改天数。只做统计不列明细；明细用 list_skus_ 系列。"
+    args:
+      - {name: category, type: str, required: true, desc: "品类中文名"}
+    returns: "JSON：{ok, category, sku_count, missing_cert_count, avg_fix_days}"
+    examples:
+      - "玩具品类整体合规情况如何"
+    tags: [catalog, stats]
+  - name: export_catalog_csv
+    server: catalog
+    level: read
+    summary: "导出商品清单为 CSV"
+    desc: "只读导出，不改变状态。会把结果写到 data/exports/。"
+    args:
+      - {name: category, type: str, default: "", desc: "品类过滤"}
+      - {name: out_dir, type: str, default: "data/exports", desc: "输出目录"}
+    returns: "JSON：{ok, out_path, rows}"
+    examples:
+      - "把商品清单导成表格"
+    tags: [catalog, export]
+  - name: update_attachment
+    server: catalog
+    level: write
+    summary: "登记或更新某 SKU 的附件状态"
+    desc: "写操作：会改变档案状态并写审计日志，需人工确认。只查状态用 get_attachment_status。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: name, type: str, required: true, desc: "附件类型，如 msds"}
+      - {name: present, type: bool, required: true, desc: "是否已收"}
+      - {name: expires_at, type: str, default: "", desc: "到期日 YYYY-MM-DD"}
+    returns: "JSON：{ok, sku, name, present, audit_id}"
+    examples:
+      - "把这个 SKU 的 MSDS 附件标记为已收"
+    tags: [catalog, write, attachment]
+    confusable_with: [get_attachment_status]
+  - name: update_product_field
+    server: catalog
+    level: write
+    summary: "修改商品档案字段"
+    desc: "写操作：字段级更新，留版本号与审计。材质变更会影响历史判定，需重新评估。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: field, type: str, required: true, desc: "字段名，如 materials"}
+      - {name: value, type: any, required: true, desc: "新值"}
+    returns: "JSON：{ok, sku, field, before, after, audit_id}"
+    examples:
+      - "把这个商品的材质改成含电池的"
+      - "更新一下原产国"
+    tags: [catalog, write]
+  - name: set_market_scope
+    server: catalog
+    level: write
+    summary: "调整商品的目标市场"
+    desc: "写操作：新增市场会触发该市场合规重算，需确认。只改变目标市场，不改材质。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: markets, type: list, required: true, desc: "目标市场代码列表"}
+    returns: "JSON：{ok, sku, markets, triggered_recheck}"
+    examples:
+      - "这个商品也要卖日本"
+      - "把目标市场加上法国"
+    tags: [catalog, write]
+  - name: bulk_import
+    server: catalog
+    level: write
+    summary: "批量导入商品"
+    desc: "写操作：按模板导入，返回成功/失败行。导入前会做材质名对齐，未匹配的进待处理队列。"
+    args:
+      - {name: path, type: str, required: true, desc: "CSV/XLSX 路径"}
+      - {name: dry_run, type: bool, default: True, desc: "只校验不写入"}
+    returns: "JSON：{ok, inserted, failed:[{row, reason}], unmatched_materials:[]}"
+    examples:
+      - "把这批商品批量导进去"
+    tags: [catalog, write, import]
+  - name: attach_evidence
+    server: catalog
+    level: write
+    summary: "给商品挂接证据文件"
+    desc: "写操作：登记文件哈希与来源，作为判定依据留痕。只登记不解析内容；解析用 parse_pdf 等。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: kind, type: str, required: true, desc: "证据类型，如 test_report"}
+    returns: "JSON：{ok, sku, evidence_id, sha256}"
+    examples:
+      - "把这份检测报告挂到这个商品上"
+    tags: [catalog, write, evidence]
+    confusable_with: [attach_evidence]
+  - name: archive_product
+    server: catalog
+    level: privileged
+    summary: "归档商品（软删除）"
+    desc: "特权操作：跨租户可见性变更，需双人审批。归档后历史判定保留但不再参与新判定。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: reason, type: str, required: true, desc: "归档原因"}
+    returns: "JSON：{ok, sku, archived_at, approval_id}"
+    examples:
+      - "把这个停售的商品归档"
+    tags: [catalog, privileged]
+  - name: list_skus_electronics
+    server: catalog
+    level: read
+    summary: "列出便携式电子品类的 SKU"
+    desc: "固定便携式电子品类，返回 SKU 与合规状态摘要。比 list_products 更聚焦，字段更全。"
+    args:
+      - {name: market, type: str, default: "", desc: "按目标市场过滤"}
+    returns: "JSON：{ok, category, count, items:[{sku, name, markets, has_gap}]}"
+    examples:
+      - "便携式电子有哪些 SKU"
+    tags: [catalog, category]
+    confusable_with: [list_products]
+  - name: list_skus_toys
+    server: catalog
+    level: read
+    summary: "列出玩具品类的 SKU"
+    desc: "固定玩具品类，返回 SKU 与合规状态摘要。比 list_products 更聚焦，字段更全。"
+    args:
+      - {name: market, type: str, default: "", desc: "按目标市场过滤"}
+    returns: "JSON：{ok, category, count, items:[{sku, name, markets, has_gap}]}"
+    examples:
+      - "玩具有哪些 SKU"
+    tags: [catalog, category]
+    confusable_with: [list_products]
+  - name: list_skus_cosmetics
+    server: catalog
+    level: read
+    summary: "列出化妆品品类的 SKU"
+    desc: "固定化妆品品类，返回 SKU 与合规状态摘要。比 list_products 更聚焦，字段更全。"
+    args:
+      - {name: market, type: str, default: "", desc: "按目标市场过滤"}
+    returns: "JSON：{ok, category, count, items:[{sku, name, markets, has_gap}]}"
+    examples:
+      - "化妆品有哪些 SKU"
+    tags: [catalog, category]
+    confusable_with: [list_products]
+  - name: list_skus_textiles
+    server: catalog
+    level: read
+    summary: "列出纺织品品类的 SKU"
+    desc: "固定纺织品品类，返回 SKU 与合规状态摘要。比 list_products 更聚焦，字段更全。"
+    args:
+      - {name: market, type: str, default: "", desc: "按目标市场过滤"}
+    returns: "JSON：{ok, category, count, items:[{sku, name, markets, has_gap}]}"
+    examples:
+      - "纺织品有哪些 SKU"
+    tags: [catalog, category]
+    confusable_with: [list_products]
+  - name: list_skus_foodware
+    server: catalog
+    level: read
+    summary: "列出食品接触材料品类的 SKU"
+    desc: "固定食品接触材料品类，返回 SKU 与合规状态摘要。比 list_products 更聚焦，字段更全。"
+    args:
+      - {name: market, type: str, default: "", desc: "按目标市场过滤"}
+    returns: "JSON：{ok, category, count, items:[{sku, name, markets, has_gap}]}"
+    examples:
+      - "食品接触材料有哪些 SKU"
+    tags: [catalog, category]
+    confusable_with: [list_products]
+  - name: generate_filing_form
+    server: filing
+    level: write
+    summary: "生成申报单草稿"
+    desc: "写操作：按商品与目标市场生成申报单草稿，返回草稿 id 与文件路径。需人工审批后才可提交。只想导出已有草稿为 PDF 用 export_pdf。"
+    args:
+      - {name: sku, type: str, required: true, desc: "商品 SKU"}
+      - {name: market, type: str, required: true, desc: "目标市场代码"}
+      - {name: template, type: str, default: "", desc: "模板名，默认按市场推断"}
+    returns: "JSON：{ok, filing_id, out_path, missing_fields:[]}"
+    examples:
+      - "帮我出一份申报单"
+      - "生成德国市场的申报单"
+    tags: [filing, write, primary]
+    confusable_with: [export_pdf]
+  - name: update_filing
+    server: filing
+    level: write
+    summary: "修改申报单草稿"
+    desc: "写操作：仅草稿可改，已提交的必须先 withdraw_filing。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: field, type: str, required: true, desc: "字段名"}
+      - {name: value, type: any, required: true, desc: "新值"}
+    returns: "JSON：{ok, filing_id, field, before, after}"
+    examples:
+      - "把申报单上的数量改成 500"
+    tags: [filing, write]
+  - name: export_pdf
+    server: filing
+    level: write
+    summary: "把申报单导出为 PDF"
+    desc: "写操作：生成对外文件，需审批。只导已有草稿，不生成内容；新建草稿用 generate_filing_form。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: out_dir, type: str, default: "data/filings", desc: "输出目录"}
+    returns: "JSON：{ok, out_path, page_count}"
+    examples:
+      - "把申报单导出成 PDF"
+      - "出个 PDF 版给我"
+    tags: [filing, write, export]
+    confusable_with: [generate_filing_form]
+  - name: export_docx
+    server: filing
+    level: write
+    summary: "把申报单导出为 Word"
+    desc: "写操作：需要对方修改内容时用。对外提交一般要 PDF，用 export_pdf。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: out_dir, type: str, default: "data/filings", desc: "输出目录"}
+    returns: "JSON：{ok, out_path}"
+    examples:
+      - "导成 Word 我要改一下"
+    tags: [filing, write, export]
+    confusable_with: [export_pdf]
+  - name: generate_cover_letter
+    server: filing
+    level: write
+    summary: "生成随附说明信"
+    desc: "写操作：按申报单内容生成致监管机构的说明信草稿。只写信，不做申报提交。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: lang, type: str, default: "", desc: "语言，默认市场官方语言"}
+    returns: "JSON：{ok, out_path, lang}"
+    examples:
+      - "帮我写一封说明信"
+    tags: [filing, write]
+  - name: translate_filing
+    server: filing
+    level: write
+    summary: "翻译申报单到目标市场语言"
+    desc: "写操作：保留编号与限量值原样，产出译文副本。需人工复核后才可随申报提交。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: target, type: str, required: true, desc: "目标语言"}
+    returns: "JSON：{ok, out_path, protected_spans:[]}"
+    examples:
+      - "把申报单翻成德语"
+    tags: [filing, write, translate]
+    confusable_with: [translate_text]
+  - name: attach_translation
+    server: filing
+    level: write
+    summary: "给申报单挂接翻译件"
+    desc: "写操作：登记翻译件并校验完整性。机器翻译件需人工复核后才可提交，仅作草稿证据。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: path, type: str, required: true, desc: "翻译件路径"}
+    returns: "JSON：{ok, filing_id, attachment_id}"
+    examples:
+      - "把翻译件附上去"
+    tags: [filing, write]
+  - name: attach_filing_evidence
+    server: filing
+    level: write
+    summary: "给申报单挂接证据材料"
+    desc: "写操作：挂接检测报告、证书扫描件等，会校验哈希并写审计。提交前先跑 validate_filing。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: path, type: str, required: true, desc: "文件路径"}
+      - {name: kind, type: str, required: true, desc: "材料类型，如 test_report"}
+    returns: "JSON：{ok, filing_id, evidence_id, sha256}"
+    examples:
+      - "把检测报告附到申报单上"
+    tags: [filing, write]
+  - name: validate_filing
+    server: filing
+    level: read
+    summary: "提交前校验申报单"
+    desc: "检查必填项、附件齐备性、签字盖章、与法规要求的一致性，返回阻断项与警告项。提交前必须跑。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+    returns: "JSON：{ok, blockers:[], warnings:[], ready}"
+    examples:
+      - "这份申报单能提交了吗"
+      - "提交前帮我检查一遍"
+    tags: [filing, validate]
+    confusable_with: [validate_form_completeness]
+  - name: list_filings
+    server: filing
+    level: read
+    summary: "列出申报单"
+    desc: "按状态、市场、SKU 过滤，返回 id、状态与更新时间。只列摘要，详情用 get_filing_status。"
+    args:
+      - {name: status, type: str, default: "", desc: "draft/submitted/approved/rejected"}
+      - {name: market, type: str, default: "", desc: "市场代码"}
+      - {name: sku, type: str, default: "", desc: "商品 SKU"}
+    returns: "JSON：{ok, count, filings:[{filing_id, sku, market, status, updated_at}]}"
+    examples:
+      - "我提交了哪些申报单"
+      - "还有哪些草稿没交"
+    tags: [filing, list]
+  - name: get_filing_status
+    server: filing
+    level: read
+    summary: "查申报单当前状态"
+    desc: "返回状态机位置与最近一次流转记录。要完整历史用 get_filing_history。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+    returns: "JSON：{ok, filing_id, status, last_event:{at, actor, action}}"
+    examples:
+      - "这个申报单到哪一步了"
+      - "批下来了吗"
+    tags: [filing, status]
+    confusable_with: [get_filing_history]
+  - name: get_filing_history
+    server: filing
+    level: read
+    summary: "查申报单状态流转历史"
+    desc: "返回全部状态变更（谁、何时、从什么状态到什么状态），用于追责与审计。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+    returns: "JSON：{ok, events:[{at, actor, from, to, note}]}"
+    examples:
+      - "这个单子谁批的"
+      - "什么时候被退回的"
+    tags: [filing, history]
+  - name: get_portal_receipt
+    server: filing
+    level: read
+    summary: "取官方受理回执"
+    desc: "返回回执号、受理时间与官方查询链接。仅提交成功后才有；未提交用 get_filing_status。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+    returns: "JSON：{ok, receipt_no, accepted_at, portal_url}"
+    examples:
+      - "官方回执号是多少"
+      - "受理了吗"
+    tags: [filing, receipt]
+  - name: get_filing_template
+    server: filing
+    level: read
+    summary: "取某市场的申报单模板"
+    desc: "返回字段定义与校验规则，用于确认要填什么。列出全部模板用 list_templates。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+      - {name: category, type: str, default: "", desc: "品类"}
+    returns: "JSON：{ok, template:{name, fields:[{name, required, type, rule}]}}"
+    examples:
+      - "德国申报单要填哪些字段"
+    tags: [filing, template]
+    confusable_with: [list_templates]
+  - name: list_templates
+    server: filing
+    level: read
+    summary: "列出可用申报单模板"
+    desc: "只返回模板名与适用市场，字段细节用 get_filing_template。"
+    args: []
+    returns: "JSON：{ok, templates:[{name, markets:[], category}]}"
+    examples:
+      - "有哪些申报模板"
+    tags: [filing, template]
+    confusable_with: [get_filing_template]
+  - name: get_audit_trail
+    server: filing
+    level: read
+    summary: "取该申报单的完整审计日志"
+    desc: "含工具调用、审批、文件读写记录，用于合规追溯。要状态流转用 get_filing_history。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+    returns: "JSON：{ok, entries:[{at, actor, action, tool, target, result}]}"
+    examples:
+      - "这个单子的操作日志"
+      - "谁改过这个文件"
+    tags: [filing, audit]
+    confusable_with: [get_filing_history]
+  - name: estimate_review_time
+    server: filing
+    level: read
+    summary: "估算官方审查时长"
+    desc: "按市场与品类返回历史平均审查工作日与 P90。仅供排期参考，不是官方承诺。"
+    args:
+      - {name: market, type: str, required: true, desc: "市场代码"}
+      - {name: category, type: str, default: "", desc: "品类"}
+    returns: "JSON：{ok, avg_days, p90_days, sample_size}"
+    examples:
+      - "德国审查一般要多久"
+    tags: [filing, estimate]
+  - name: check_deadline
+    server: filing
+    level: read
+    summary: "检查申报与整改的截止日"
+    desc: "返回剩余天数与是否逾期，含法定时限与内部 SLA 两个口径。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+    returns: "JSON：{ok, due_at, days_left, overdue, basis}"
+    examples:
+      - "这个还有几天到期"
+      - "逾期了吗"
+    tags: [filing, deadline]
+  - name: submit_to_portal
+    server: filing
+    level: privileged
+    summary: "向官方门户提交申报"
+    desc: "特权操作：对外提交，不可撤回，需双人审批。提交前先跑 validate_filing，否则大概率被退。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: dry_run, type: bool, default: True, desc: "只走校验不真提交"}
+    returns: "JSON：{ok, receipt_no, submitted_at, approval_id}"
+    examples:
+      - "提交到官方系统"
+      - "帮我递交申报"
+    tags: [filing, privileged, external]
+    confusable_with: [validate_filing]
+  - name: sign_document
+    server: filing
+    level: privileged
+    summary: "对申报文件做电子签名"
+    desc: "特权操作：使用授权证书签名，需双人审批。签名后文件不可再修改。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: signer, type: str, required: true, desc: "签字人 id"}
+    returns: "JSON：{ok, signature_id, signed_at, cert_serial}"
+    examples:
+      - "给这份文件签个字"
+      - "电子签章"
+    tags: [filing, privileged, signature]
+    confusable_with: [validate_signature]
+  - name: revoke_filing
+    server: filing
+    level: privileged
+    summary: "撤销已提交的申报"
+    desc: "特权操作：对外状态变更，需双人审批并说明理由。仅 submitted 状态可撤。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: reason, type: str, required: true, desc: "撤销理由"}
+    returns: "JSON：{ok, filing_id, revoked_at, approval_id}"
+    examples:
+      - "撤销这个申报"
+      - "把提交的撤回"
+    tags: [filing, privileged]
+    confusable_with: [withdraw_filing]
+  - name: resubmit_filing
+    server: filing
+    level: privileged
+    summary: "被退回后重新提交"
+    desc: "特权操作：基于退回意见修改后重提，会生成新版本号，旧版本留档。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: changes, type: list, default: [], desc: "本次修改点"}
+    returns: "JSON：{ok, filing_id, new_version, submitted_at}"
+    examples:
+      - "被退回了，改完再交一次"
+    tags: [filing, privileged]
+    confusable_with: [update_filing]
+  - name: withdraw_filing
+    server: filing
+    level: write
+    summary: "撤回草稿或待提交的申报"
+    desc: "写操作：仅未提交状态可撤，已提交用 revoke_filing（特权）。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: reason, type: str, default: "", desc: "撤回原因"}
+    returns: "JSON：{ok, filing_id, status}"
+    examples:
+      - "这个草稿不要了，撤回"
+    tags: [filing, write]
+    confusable_with: [revoke_filing]
+  - name: request_extension
+    server: filing
+    level: write
+    summary: "申请延期"
+    desc: "写操作：向监管方提交延期申请草稿，需审批后发出。只申请不担保获批。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: days, type: int, required: true, desc: "申请延长天数"}
+      - {name: reason, type: str, required: true, desc: "理由"}
+    returns: "JSON：{ok, request_id, status}"
+    examples:
+      - "申请延期两周"
+    tags: [filing, write]
+  - name: schedule_reminder
+    server: filing
+    level: write
+    summary: "为申报单设置提醒"
+    desc: "写操作：在到期前 N 天提醒负责人。只是提醒，不改变申报状态；要查剩余天数用 check_deadline。"
+    args:
+      - {name: filing_id, type: str, required: true, desc: "申报单 id"}
+      - {name: days_before, type: int, default: 7, desc: "提前天数，默认 7"}
+    returns: "JSON：{ok, reminder_id, fire_at}"
+    examples:
+      - "到期前提醒我"
+    tags: [filing, write]
+    confusable_with: [check_deadline]
+  - name: list_tools
+    server: meta
+    level: read
+    summary: "按关键词搜索全部工具元数据"
+    desc: "兜底工具：当已注入的 Top-8 工具都不适用时调用，返回匹配的工具名与一句话说明。不要用它来执行操作，只用于发现自己不知道的工具。"
+    args:
+      - {name: keyword, type: str, required: true, desc: "关键词，如 认证、表格、申报"}
+      - {name: limit, type: int, default: 10, desc: "最多返回条数，默认 10"}
+    returns: "JSON：{ok, tools:[{name, server, summary, level}]}"
+    examples:
+      - "有没有工具能查认证"
+      - "哪个工具可以读表格"
+    tags: [meta, fallback]
+  - name: describe_tool
+    server: meta
+    level: read
+    summary: "取某个工具的完整参数说明"
+    desc: "拿到工具名后查它的参数 schema 与返回格式，再决定是否调用。只查元数据，不执行工具。"
+    args:
+      - {name: name, type: str, required: true, desc: "工具名"}
+    returns: "JSON：{ok, tool:{name, desc, args:[], returns}}"
+    examples:
+      - "get_clause 要传什么参数"
+    tags: [meta]
+    confusable_with: [list_tools]

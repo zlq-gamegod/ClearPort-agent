@@ -1,0 +1,287 @@
+# 实体对齐锚点（D4 用）
+#
+# 作用：products.json 里的 materials / certs_held 必须与这里的 name 完全一致，
+#      否则 D10 从商品走到条款时图查询会静默返回空，表现像"检索没做好"。
+#
+# 注意：clause_id 已按 clauses.jsonl 的实际 id 回填（2026-11-20）。
+#      精度是**附件级**，不是条目级：D3 目前把 REACH 附件十七里的 `23. Cadmium`
+#      和条目内部的 `1.` 混在同一层，切不出 `ANNEX XVII > Entry 23` 这种地址。
+#      所以统一指向 `eu_reach#ANNEX XVII`（附件本身，真实存在）。
+#      这是"正确但粗糙"：法规依据对，具体条目待 D3 附件解析重写后细化。
+#      宁可粗，不要错——指向"52. phthalates"来冒充 Entry 23 会让 D10 拿错条款判定。
+#
+#      三部未采集的法规（电池法规 / CPSIA / LFGB）对应的引用已注释掉，
+#      等 D2 补齐语料再放开，否则它们会让导入在预检阶段中止。
+#
+#      每个材料下的 clause_id_verified: true 表示已核对存在；
+#      执行 `python -m kb.graph_import --dry-run` 会重新验证全部引用。
+#
+# 先标 30 个实体就够 D4 跑通，不要贪多。
+
+schema_version: 1
+markets: [DE, FR, US, JP]
+
+categories:
+  - name: 便携式电子
+    code: electronics
+    materials: [锂离子电池, ABS, 聚碳酸酯, 铜, 焊锡]
+  - name: 玩具
+    code: toys
+    materials: [ABS, 聚丙烯, 聚氯乙烯, 水性涂料, 磁铁]
+  - name: 化妆品
+    code: cosmetics
+    materials: [甘油, 聚二甲基硅氧烷, 对羟基苯甲酸酯, 二氧化钛, 香精]
+  - name: 纺织品
+    code: textiles
+    materials: [棉, 聚酯纤维]
+  - name: 食品接触材料
+    code: food_contact
+    materials: [不锈钢304, 聚丙烯, 硅橡胶]
+
+substances:
+  - {name: 铅, cas_no: "7439-92-1", aliases: [Pb, lead]}
+  - {name: 镉, cas_no: "7440-43-9", aliases: [Cd, cadmium]}
+  - {name: 汞, cas_no: "7439-97-6", aliases: [Hg, mercury]}
+  - {name: 镍, cas_no: "7440-02-0", aliases: [Ni, nickel]}
+  - {name: 锂, cas_no: "7439-93-2", aliases: [Li, lithium]}
+  - {name: 钴, cas_no: "7440-48-4", aliases: [Co, cobalt]}
+  - {name: 双酚A, cas_no: "80-05-7", aliases: [BPA, bisphenol A]}
+  - {name: 甲醛, cas_no: "50-00-0", aliases: [formaldehyde, 蚁醛]}
+  - {name: 对羟基苯甲酸酯类, cas_no: "99-76-3", aliases: [parabens, 尼泊金酯, 对羟基苯甲酸酯]}
+  - {name: 邻苯二甲酸二(2-乙基己)酯, cas_no: "117-81-7", aliases: [DEHP, 邻苯二甲酸酯]}
+  - {name: 多环芳烃, cas_no: null, aliases: [PAHs, 稠环芳烃]}
+  - {name: 芳香胺, cas_no: null, aliases: [azo dyes, 偶氮染料, 可分解芳香胺]}
+
+certifications:
+  # required_by_clause = 该认证的法源条款（Clause-[:REQUIRES_CERT]->Certification）。
+  # 四跳查询的第三跳靠它：物质 → 条款 → 认证 → 市场。
+  # 只标有把握的（法规文本确实规定了该认证）；没标的走 Material-[:REQUIRES_CERT]->
+  # Certification 的事实层边，D10 判定时仍可用，只是四跳查询走不到。
+  - {name: UN38.3, issuer: UN, markets: [DE, FR, US, JP], note: 锂电池运输强制测试}
+  - {name: CE-DoC, issuer: 制造商自我声明, markets: [DE, FR], note: 自我声明，不是第三方证书, required_by_clause: "eu_rohs#ANNEX II"}
+  - {name: RoHS, issuer: 制造商自我声明, markets: [DE, FR], note: 有害物质限用, required_by_clause: "eu_rohs#ANNEX II"}
+  - {name: WEEE, issuer: 当地回收机构, markets: [DE, FR], note: 电子废弃物注册}
+  - {name: FCC-SDoC, issuer: 制造商自我声明, markets: [US], note: 电磁兼容, required_by_clause: "us_47cfr_15#root"}
+  - {name: CPC, issuer: 美国进口商, markets: [US], note: 儿童产品证书，须基于第三方检测}
+  - {name: EN71-1, issuer: 欧盟公告机构, markets: [DE, FR], note: 机械物理性能, required_by_clause: "eu_toy_safety#ANNEX II"}
+  - {name: EN71-2, issuer: 欧盟公告机构, markets: [DE, FR], note: 燃烧性能, required_by_clause: "eu_toy_safety#ANNEX II"}
+  - {name: EN71-3, issuer: 欧盟公告机构, markets: [DE, FR], note: 特定元素迁移, required_by_clause: "eu_toy_safety#ANNEX II"}
+  - {name: CPNP, issuer: 欧盟化妆品通报门户, markets: [DE, FR], note: 上市前通报}
+  - {name: OEKO-TEX Standard 100, issuer: OEKO-TEX 协会, markets: [DE, FR, US, JP], note: 自愿性，非强制}
+  - {name: LFGB, issuer: 德国官方检测机构, markets: [DE], note: 食品接触材料}
+  - {name: FDA-FCN, issuer: US FDA, markets: [US], note: 食品接触通知}
+  - {name: PSE, issuer: 日本经济产业省认可机构, markets: [JP], note: 电气用品安全法}
+
+materials:
+  - name: 锂离子电池
+    aliases: [锂电池, lithium-ion battery, Li-ion, 锂电芯]
+    category: 便携式电子
+    # 铅来自电芯焊点与外壳焊料，RoHS 管辖；加它是为了让
+    # 四跳链路（电池 → 铅 → RoHS 条款 → CE-DoC → DE）能走通。
+    contains: [锂, 钴, 镍, 铅]
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 镉
+        limit: "0.01%"
+      - clause_id: "eu_rohs#ANNEX II"
+        clause_id_verified: true
+        substance: 铅
+        limit: "0.1%"
+      # TODO 待 D2 补采集：eu_batteries_2023_1542#Article 6（汞 0.0005%）
+      # 语料里没有这部法规，保留引用会让导入预检失败，所以先注释。
+    requires_cert:
+      - {name: UN38.3, markets: [DE, FR, US, JP]}
+      - {name: CE-DoC, markets: [DE, FR]}
+
+  - name: ABS
+    aliases: [ABS 塑料, 丙烯腈-丁二烯-苯乙烯, acrylonitrile butadiene styrene]
+    category: 便携式电子
+    contains: [多环芳烃]
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 多环芳烃
+        limit: "1 mg/kg（儿童用品）"
+    requires_cert: []
+
+  - name: 聚碳酸酯
+    aliases: [PC, 聚碳酸脂]
+    category: 便携式电子
+    contains: [双酚A]
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 双酚A
+        limit: "0.02 mg/kg（迁移量）"
+    requires_cert: []
+
+  - name: 铜
+    aliases: [纯铜, copper, Cu]
+    category: 便携式电子
+    contains: [铅, 镍]
+    restricted_by:
+      - clause_id: "eu_rohs#ANNEX II"
+        clause_id_verified: true
+        substance: 铅
+        limit: "0.1%"
+    requires_cert: []
+
+  - name: 焊锡
+    aliases: [无铅焊锡, solder, 锡膏]
+    category: 便携式电子
+    contains: [铅]
+    restricted_by:
+      - clause_id: "eu_rohs#ANNEX II"
+        clause_id_verified: true
+        substance: 铅
+        limit: "0.1%"
+    requires_cert: []
+
+  - name: 聚丙烯
+    aliases: [PP, 丙纶]
+    category: 玩具
+    contains: []
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 邻苯二甲酸二(2-乙基己)酯
+        limit: "0.1%"
+    requires_cert: []
+
+  - name: 聚氯乙烯
+    aliases: [PVC, 聚氯乙稀]
+    category: 玩具
+    contains: [邻苯二甲酸二(2-乙基己)酯, 铅, 镉]
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 邻苯二甲酸二(2-乙基己)酯
+        limit: "0.1%"
+      - clause_id: "us_cpsia#Section 108"
+        clause_id_verified: false
+        substance: 邻苯二甲酸二(2-乙基己)酯
+        limit: "0.1%"
+        disabled: true          # CPSIA 未采集，导入时跳过；补采集后删掉这行
+    requires_cert:
+      - {name: EN71-3, markets: [DE, FR]}
+      - {name: CPC, markets: [US]}
+
+  - name: 水性涂料
+    aliases: [水性漆, water-based paint, 水性油漆]
+    category: 玩具
+    contains: [铅, 镉, 汞]
+    restricted_by:
+      - clause_id: "us_16cfr_1303#root"
+        clause_id_verified: true
+        substance: 铅
+        limit: "90 ppm（儿童玩具涂层）"
+      - clause_id: "eu_toy_safety#ANNEX II"
+        clause_id_verified: true
+        substance: 铅
+        limit: "13 mg/kg（干燥涂层）"
+    requires_cert:
+      - {name: EN71-3, markets: [DE, FR]}
+
+  - name: 磁铁
+    aliases: [钕铁硼, neodymium magnet, 强力磁铁]
+    category: 玩具
+    contains: [镍]
+    restricted_by:
+      - clause_id: "eu_toy_safety#ANNEX II"
+        clause_id_verified: true
+        substance: 镍
+        limit: "磁通量指数 < 50 kG²mm²"
+    requires_cert:
+      - {name: EN71-1, markets: [DE, FR]}
+
+  - name: 甘油
+    aliases: [丙三醇, glycerin, glycerol]
+    category: 化妆品
+    contains: []
+    restricted_by: []
+    requires_cert:
+      - {name: CPNP, markets: [DE, FR]}
+
+  - name: 聚二甲基硅氧烷
+    aliases: [硅油, dimethicone, PDMS]
+    category: 化妆品
+    contains: []
+    restricted_by: []
+    requires_cert:
+      - {name: CPNP, markets: [DE, FR]}
+
+  - name: 对羟基苯甲酸酯
+    aliases: [paraben, 尼泊金酯, 防腐剂]
+    category: 化妆品
+    contains: []
+    restricted_by:
+      - clause_id: "eu_cosmetics_reg#ANNEX V"
+        clause_id_verified: true
+        substance: 对羟基苯甲酸酯类
+        limit: "单一 0.4%，混合 0.8%"
+    requires_cert:
+      - {name: CPNP, markets: [DE, FR]}
+
+  - name: 二氧化钛
+    aliases: [钛白粉, titanium dioxide, CI 77891]
+    category: 化妆品
+    contains: []
+    restricted_by: []
+    requires_cert: []
+
+  - name: 香精
+    aliases: [fragrance, parfum, 香料]
+    category: 化妆品
+    contains: [芳香胺]
+    restricted_by:
+      - clause_id: "eu_cosmetics_reg#ANNEX III"
+        clause_id_verified: true
+        substance: 芳香胺
+        limit: "需标注 26 种致敏原"
+    requires_cert: []
+
+  - name: 棉
+    aliases: [纯棉, cotton, 精梳棉]
+    category: 纺织品
+    contains: [甲醛]
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 甲醛
+        limit: "婴幼儿 16 mg/kg"
+    requires_cert:
+      - {name: OEKO-TEX Standard 100, markets: [DE, FR]}
+
+  - name: 聚酯纤维
+    aliases: [涤纶, polyester, PET 纤维]
+    category: 纺织品
+    contains: [芳香胺]
+    restricted_by:
+      - clause_id: "eu_reach#ANNEX XVII"
+        clause_id_verified: true
+        substance: 芳香胺
+        limit: "30 mg/kg"
+    requires_cert: []
+
+  - name: 不锈钢304
+    aliases: [304 不锈钢, SUS304, 18/8 不锈钢]
+    category: 食品接触材料
+    contains: [镍, 铅]
+    restricted_by:
+      - clause_id: "de_lfgb#Section 30"
+        clause_id_verified: false
+        substance: 镍
+        limit: "0.1 mg/kg（酸性食品）"
+        disabled: true          # LFGB 未采集，导入时跳过；补采集后删掉这行
+    requires_cert:
+      - {name: LFGB, markets: [DE]}
+      - {name: FDA-FCN, markets: [US]}
+
+  - name: 硅橡胶
+    aliases: [食品级硅胶, silicone rubber, 硅胶]
+    category: 食品接触材料
+    contains: []
+    restricted_by: []
+    requires_cert:
+      - {name: LFGB, markets: [DE]}

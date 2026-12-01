@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<DIV5 N="1250" TYPE="PART" VOLUME="2" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-16/part-1250&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;16 CFR Part 1250&amp;quot;}">
+<HEAD>PART 1250 - SAFETY STANDARD MANDATING ASTM F963 FOR TOYS
+</HEAD>
+<AUTH>
+<HED>Authority:</HED><PSPACE>Pub. L. 110-314, sec. 106, 122 Stat. 3016 (August 14, 2008); Pub. L. 112-28, 125 Stat. 273 (August 12, 2011).
+</PSPACE></AUTH>
+<SOURCE>
+<HED>Source:</HED><PSPACE>82 FR 8993, Feb. 2, 2017, unless otherwise noted.
+</PSPACE></SOURCE>
+<DIV8 N="1250.1" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.1&quot;,&quot;citation&quot;:&quot;16 CFR 1250.1&quot;}">
+<HEAD>&#xA7; 1250.1 Scope.</HEAD>
+<P>This part establishes a consumer product safety standard for toys that mandates provisions of ASTM F963.</P>
+</DIV8>
+
+<DIV8 N="1250.2" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.2&quot;,&quot;citation&quot;:&quot;16 CFR 1250.2&quot;}">
+<HEAD>&#xA7; 1250.2 Requirements for toy safety.</HEAD>
+<P>(a) Except as provided for in paragraphs (b) and (c) of this section, toys must comply with the provisions of ASTM F963-17, Standard Consumer Safety Specification for Toy Safety, approved May 1, 2017. The Director of the Federal Register approves the incorporation by reference listed in this section in accordance with 5 U.S.C. 552(a) and 1 CFR part 51. You may obtain a copy of this ASTM standard from ASTM International, 100 Barr Harbor Drive, P.O. Box C700, West Conshohocken, PA 19428-2959 USA; phone: 610-832-9585; <I>http://www.astm.org/.</I> You may inspect a copy at the Office of the Secretary, U.S. Consumer Product Safety Commission, Room 820, 4330 East West Highway, Bethesda, MD 20814, telephone 301-504-7923, or at the National Archives and Records Administration (NARA). For information on the availability of this material at NARA, call 202-741-6030, or go to: <I>http://www.archives.gov/federal_register/code_of_federal_regulations/ibr_locations.html.</I></P>
+<P>(b) Pursuant to section 106(a) of the Consumer Product Safety Improvement Act of 2008 section 4.2 and Annex 5 or any provision of ASTM F963 that restates or incorporates an existing mandatory standard or ban promulgated by the Commission or by statute or any provision that restates or incorporates a regulation promulgated by the Food and Drug Administration or any statute administered by the Food and Drug Administration are not part of the mandatory standard incorporated in paragraph (a) of this section.</P>
+<P>(c) Instead of complying with section 8.20.1.5(5) of ASTM F963-17, comply with the following:</P>
+<P>(1) Floor and tabletop toys that move, where the sound is caused as a result of the movement imparted on the toy (for example, a noise making mechanism attached to an axle of a toy vehicle) shall be tested using the method for push and pull toys. In addition to the C-weighted peak measurement maximum A-weighted sound pressure level, <I>L</I><E T="52">AFmax,</E> shall be made and compared to the requirements of 4.5.1.2.</P>
+<P>(2) [Reserved]</P>
+<CITA TYPE="N">[82 FR 8993, Feb. 2, 2017, as amended at 82 FR 57123, Dec. 4, 2017]
+</CITA>
+</DIV8>
+
+</DIV5>

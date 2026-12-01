@@ -1,0 +1,12 @@
+{
+  "id": "jp_336AC0000000234",
+  "title": "電気用品安全法",
+  "market": "JP",
+  "category": "electronics",
+  "version": "v2026-11",
+  "effective_from": "2025-12-25",
+  "effective_to": "",
+  "source_url": "https://laws.e-gov.go.jp/api/1/lawdata/336AC0000000234",
+  "sha256": "f340c4bfadd6c51fad3fd0e9ceafb09cc3561d9795d1e8d1401371a10beedbd6",
+  "date_basis": "最新改正的施行日；无改正时退回公布日"
+}

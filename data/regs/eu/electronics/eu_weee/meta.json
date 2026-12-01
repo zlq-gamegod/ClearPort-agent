@@ -1,0 +1,13 @@
+{
+  "id": "eu_weee",
+  "title": "Directive 2012/19/EU on waste electrical and electronic equipment (WEEE)",
+  "market": "EU",
+  "category": "electronics",
+  "version": "v2012",
+  "effective_from": "2012-07-24",
+  "effective_to": "",
+  "source_url": "http://publications.europa.eu/resource/celex/32012L0019?language=eng",
+  "sha256": "f4c7d68acc1404641d310552757bce45c18577ba4aa60f55d92cebf66fa93324",
+  "date_basis": "OJ 公布日（取自正文页眉）；raw.txt 由 raw.html 抽取，原文保留",
+  "celex": "32012L0019"
+}

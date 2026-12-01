@@ -1,0 +1,31 @@
+# 品类与市场的唯一对照表（D4 建图、D5 检索过滤、D10 判定、D13 并行都读它）
+#
+# 存在的原因：三层数据用了三套写法，必须有一个地方把它们对上。
+#   商品 products.json     : 中文品类「便携式电子」，市场写成员国「DE / FR」
+#   法规 meta.json         : 英文品类「electronics」，市场写辖区「EU」
+#   图谱 entity_map.yaml   : 中文品类名，节点名必须与商品一致
+#
+# 不对齐的后果都不是报错，而是**静默返回空**：
+#   * D5 检索按 payload.category 过滤，中文值查不到英文分区 → 命中 0 条
+#   * D10 从商品走到条款，品类对不上 → 图查询空结果，看起来像"检索没做好"
+#   * D13 按市场 Send 并行，DE 找不到对应法规 → 整个德国分支被跳过
+#
+# 改这里之前先跑 python scripts/check_taxonomy.py，它会告诉你哪份数据会对不上。
+
+schema_version: 1
+
+# 英文 code 是数据层唯一标识（目录名、payload、图节点属性都用它）
+# 中文名是展示名，必须与 products.json 的 category、entity_map 的 categories.name 完全一致
+categories:
+  electronics: 便携式电子
+  toys: 玩具
+  cosmetics: 化妆品
+  textiles: 纺织品
+  food_contact: 食品接触材料
+
+# 法规按辖区存（EU / US / JP），商品按具体国家报（DE / FR / US / JP）
+# 一个商品市场只能属于一个辖区，否则 D13 会重复检索同一部法规
+markets:
+  EU: [DE, FR, IT, NL, ES, PL]
+  US: [US]
+  JP: [JP]

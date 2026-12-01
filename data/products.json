@@ -1,0 +1,312 @@
+[
+  {
+    "sku": "BT-2201",
+    "name": "便携充电宝 20000mAh",
+    "category": "便携式电子",
+    "category_code": "electronics",
+    "materials": [
+      "锂离子电池",
+      "ABS"
+    ],
+    "materials_declared": [
+      "锂电池 20000mAh",
+      "ABS+PC 外壳"
+    ],
+    "origin": "CN",
+    "markets": [
+      "DE",
+      "FR",
+      "US",
+      "JP"
+    ],
+    "attachments": {
+      "un38_3": true,
+      "ce_doc": true,
+      "rohs": true,
+      "msds": false,
+      "label_photo": true
+    },
+    "certs_held": [
+      "UN38.3",
+      "CE-DoC",
+      "RoHS"
+    ],
+    "hs_code": "8507.60",
+    "supplier": {
+      "name": "Shenzhen Yuanhang Power Co., Ltd.",
+      "country": "CN",
+      "audited": true
+    },
+    "version": 3,
+    "updated_at": "2026-11-02"
+  },
+  {
+    "sku": "TY-0107",
+    "name": "儿童积木套装（120 粒）",
+    "category": "玩具",
+    "category_code": "toys",
+    "materials": [
+      "ABS",
+      "聚丙烯"
+    ],
+    "materials_declared": [
+      "ABS 塑料",
+      "PP 收纳盒"
+    ],
+    "origin": "CN",
+    "markets": [
+      "DE",
+      "US"
+    ],
+    "attachments": {
+      "en71_report": true,
+      "cpc": false,
+      "msds": false,
+      "label_photo": true
+    },
+    "certs_held": [
+      "EN71-1",
+      "EN71-2",
+      "EN71-3"
+    ],
+    "hs_code": "9503.00",
+    "supplier": {
+      "name": "Ningbo Joyland Toys Co., Ltd.",
+      "country": "CN",
+      "audited": false
+    },
+    "version": 1,
+    "updated_at": "2026-10-18"
+  },
+  {
+    "sku": "CS-3302",
+    "name": "保湿面霜 50ml",
+    "category": "化妆品",
+    "category_code": "cosmetics",
+    "materials": [
+      "甘油",
+      "聚二甲基硅氧烷",
+      "对羟基苯甲酸酯"
+    ],
+    "materials_declared": [
+      "Glycerin",
+      "Dimethicone",
+      "Paraben 防腐体系"
+    ],
+    "origin": "KR",
+    "markets": [
+      "DE",
+      "JP"
+    ],
+    "attachments": {
+      "cpnp": true,
+      "msds": true,
+      "ingredient_list": true,
+      "label_photo": false
+    },
+    "certs_held": [
+      "CPNP"
+    ],
+    "hs_code": "3304.99",
+    "supplier": {
+      "name": "Seoul Bio Lab Co., Ltd.",
+      "country": "KR",
+      "audited": true
+    },
+    "version": 2,
+    "updated_at": "2026-09-27"
+  },
+  {
+    "sku": "EL-4410",
+    "name": "USB-C 快充头 65W",
+    "category": "便携式电子",
+    "category_code": "electronics",
+    "materials": [
+      "ABS",
+      "铜",
+      "焊锡"
+    ],
+    "materials_declared": [
+      "阻燃 PC/ABS",
+      "纯铜触点",
+      "无铅焊锡"
+    ],
+    "origin": "CN",
+    "markets": [
+      "DE",
+      "US"
+    ],
+    "attachments": {
+      "ce_doc": true,
+      "fcc": true,
+      "rohs": true,
+      "msds": false
+    },
+    "certs_held": [
+      "CE-DoC",
+      "FCC-SDoC",
+      "RoHS"
+    ],
+    "hs_code": "8504.40",
+    "supplier": {
+      "name": "Dongguan Volt Electronics Co., Ltd.",
+      "country": "CN",
+      "audited": true
+    },
+    "version": 4,
+    "updated_at": "2026-11-09"
+  },
+  {
+    "sku": "TX-5501",
+    "name": "婴儿连体衣（0-6 月）",
+    "category": "纺织品",
+    "category_code": "textiles",
+    "materials": [
+      "棉"
+    ],
+    "materials_declared": [
+      "100% 精梳棉",
+      "免烫整理剂（含甲醛）"
+    ],
+    "origin": "VN",
+    "markets": [
+      "DE",
+      "US",
+      "JP"
+    ],
+    "attachments": {
+      "oeko_tex": false,
+      "msds": false,
+      "label_photo": true
+    },
+    "certs_held": [],
+    "hs_code": "6111.20",
+    "supplier": {
+      "name": "Hanoi Textile JSC",
+      "country": "VN",
+      "audited": false
+    },
+    "version": 1,
+    "updated_at": "2026-08-30"
+  },
+  {
+    "sku": "EL-4422",
+    "name": "无线蓝牙耳机",
+    "category": "便携式电子",
+    "category_code": "electronics",
+    "materials": [
+      "锂离子电池",
+      "ABS",
+      "焊锡"
+    ],
+    "materials_declared": [
+      "Li-ion 3.7V 40mAh",
+      "ABS 耳壳",
+      "Sn99.3Cu0.7 焊锡"
+    ],
+    "origin": "CN",
+    "markets": [
+      "DE",
+      "FR",
+      "US",
+      "JP"
+    ],
+    "attachments": {
+      "un38_3": true,
+      "ce_doc": false,
+      "rohs": true,
+      "msds": false,
+      "label_photo": true
+    },
+    "certs_held": [
+      "UN38.3",
+      "RoHS"
+    ],
+    "hs_code": "8518.30",
+    "supplier": {
+      "name": "Shenzhen Auralink Tech Co., Ltd.",
+      "country": "CN",
+      "audited": true
+    },
+    "version": 2,
+    "updated_at": "2026-10-31"
+  },
+  {
+    "sku": "FW-6603",
+    "name": "不锈钢保温杯 500ml",
+    "category": "食品接触材料",
+    "category_code": "food_contact",
+    "materials": [
+      "不锈钢304",
+      "聚丙烯",
+      "硅橡胶"
+    ],
+    "materials_declared": [
+      "304 不锈钢内胆",
+      "PP 杯盖",
+      "食品级硅胶密封圈"
+    ],
+    "origin": "CN",
+    "markets": [
+      "DE",
+      "US",
+      "JP"
+    ],
+    "attachments": {
+      "lfgb": false,
+      "fda_fcn": false,
+      "msds": true,
+      "label_photo": false
+    },
+    "certs_held": [],
+    "hs_code": "9617.00",
+    "supplier": {
+      "name": "Zhejiang Thermo Houseware Co., Ltd.",
+      "country": "CN",
+      "audited": true
+    },
+    "version": 1,
+    "updated_at": "2026-09-12"
+  },
+  {
+    "sku": "TY-0119",
+    "name": "毛绒安抚玩偶（兔）",
+    "category": "玩具",
+    "category_code": "toys",
+    "materials": [
+      "聚酯纤维",
+      "聚丙烯",
+      "水性涂料"
+    ],
+    "materials_declared": [
+      "短毛绒（涤纶）",
+      "PP 棉填充",
+      "水性漆点绘"
+    ],
+    "origin": "CN",
+    "markets": [
+      "DE",
+      "US",
+      "JP"
+    ],
+    "attachments": {
+      "en71_report": true,
+      "cpc": true,
+      "reach_svhc": false,
+      "label_photo": true
+    },
+    "certs_held": [
+      "EN71-1",
+      "EN71-3",
+      "CPC"
+    ],
+    "hs_code": "9503.00",
+    "supplier": {
+      "name": "Yangzhou Plush Craft Co., Ltd.",
+      "country": "CN",
+      "audited": false
+    },
+    "version": 2,
+    "updated_at": "2026-11-05"
+  }
+]

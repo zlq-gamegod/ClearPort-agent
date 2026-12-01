@@ -1,0 +1,12 @@
+{
+  "id": "jp_325AC0000000303",
+  "title": "毒物及び劇物取締法",
+  "market": "JP",
+  "category": "cosmetics",
+  "version": "v2026-11",
+  "effective_from": "2025-06-01",
+  "effective_to": "",
+  "source_url": "https://laws.e-gov.go.jp/api/1/lawdata/325AC0000000303",
+  "sha256": "92fefacf1bfa6837dad65552f509e8e555cc72e30c22c8b7a467a322779767e9",
+  "date_basis": "最新改正的施行日；无改正时退回公布日"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "us_16cfr_1500",
+  "title": "PART 1500 - HAZARDOUS SUBSTANCES AND ARTICLES: ADMINISTRATION AND ENFORCEMENT REGULATIONS",
+  "market": "US",
+  "category": "toys",
+  "version": "v2020-01-01",
+  "effective_from": "2020-01-01",
+  "effective_to": "",
+  "source_url": "https://www.ecfr.gov/api/versioner/v1/full/2020-01-01/title-16.xml?part=1500",
+  "sha256": "080b69c303c23a1adb24403dcaa4a63f0a3d72fb97a1716554499009dcea9a6a",
+  "date_basis": "eCFR as-of 日期，仅代表该日期的现行文本，非生效日"
+}

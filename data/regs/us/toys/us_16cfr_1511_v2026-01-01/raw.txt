@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<DIV5 N="1511" TYPE="PART" VOLUME="2" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-16/part-1511&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;16 CFR Part 1511&amp;quot;}">
+<HEAD>PART 1511&#x2014;REQUIREMENTS FOR PACIFIERS
+</HEAD>
+<AUTH>
+<HED>Authority:</HED><PSPACE>Secs. 2(f)(1)(D), (q)(1)(A), (s), 3(e)(1), 74 Stat. 372, 374, 375, as amended 80 Stat. 1304-05, 83 Stat. 187-89; 15 U.S.C. 1261, 1262.
+</PSPACE></AUTH>
+<SOURCE>
+<HED>Source:</HED><PSPACE>42 FR 33279, June 30, 1977, unless otherwise noted.
+</PSPACE></SOURCE>
+<DIV8 N="1511.1" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.1&quot;,&quot;citation&quot;:&quot;16 CFR 1511.1&quot;}">
+<HEAD>&#xA7; 1511.1 Scope of part 1511.</HEAD>
+<P>This part 1511 sets forth the requirements whereby pacifiers (as defined in &#xA7; 1511.2(a)) are not banned articles under &#xA7; 1500.18(a)(8) of this chapter.</P>
+</DIV8>
+
+<DIV8 N="1511.2" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.2&quot;,&quot;citation&quot;:&quot;16 CFR 1511.2&quot;}">
+<HEAD>&#xA7; 1511.2 Definitions.</HEAD>
+<P>(a) A <I>pacifier</I> is an article consisting of a nipple that is intended for a young child to suck upon, but is not designed to facilitate a baby's obtaining fluid, and usually includes a guard or shield and a handle or ring.</P>
+<P>(b) <I>Guard or shield</I> means the structure located at the base of the nipple used to prevent the pacifier from being completely drawn into the child's mouth.</P>
+<P>(c) <I>Handle or ring</I> means the structure usually located adjacent to the guard or shield used for holding or grasping the pacifier. A hinged handle or ring is one that is free to pivot about an axis parallel to the plane of the guard or shield.</P>
+</DIV8>
+
+<DIV8 N="1511.3" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.3&quot;,&quot;citation&quot;:&quot;16 CFR 1511.3&quot;}">
+<HEAD>&#xA7; 1511.3 Guard or shield requirements.</HEAD>
+<P>(a) <I>Performance requirements.</I> Place the pacifier in the opening of the fixture illustrated in Figure 1(a) of this part so that the nipple of the pacifier is centered in the opening and protrudes through the back of the fixture as shown in Figure 1(b). For pacifiers with non-circular guards or shields, align the major axis of the guard or shield with the major axis of the opening in the fixture. Apply a tensile force to the pacifier nipple in the direction shown. The force shall be applied gradually attaining but not exceeding 2.0 pounds (8.9 newtons) within a period of 5 seconds and maintained at 2.0 pounds for an additional 10 seconds. Any pacifier which can be completely drawn through an opening with dimensions no greater than those of Figure 1(a) by such a force shall fail the test in this part.</P>
+<P>(b) <I>Ventilation holes.</I> The pacifier guard or shield shall contain at least two holes symmetrically located and each being at least 0.20 inches (5 millimeters) in minor dimension. The edge of any hole shall be no closer than 0.20 inches (5 millimeters) to the perimeter of the pacifier guard or shield.</P>
+</DIV8>
+
+<DIV8 N="1511.4" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.4&quot;,&quot;citation&quot;:&quot;16 CFR 1511.4&quot;}">
+<HEAD>&#xA7; 1511.4 Protrusions.</HEAD>
+<P>(a) <I>Protrusions limitation.</I> No protrusion from the face of the guard or shield opposite from the nipple shall exceed 0.63 inches (16mm) when measured in accordance with the procedure specified in paragraph (b) of this section.</P>
+<P>(b) <I>Protrusion test.</I> Secure the pacifier by clamping the nipple with its axis horizontal. For pacifiers with hinged handles or rings the orientation of the hinge axis shall be horizontal. A plane surface shall be applied to any protrusion from the guard or shield with a force gradually attaining but not exceeding 2.0 pounds (8.9 newtons) applied in a direction along the axis of the nipple. The normal of the plane surface shall be maintained parallel to the axis of the nipple. Any protrusion shall be allowed to flex or rotate about its hinge as the plane surfact is applied to it. Measure the distance from the plane surface to the guard or shield at the base of the nipple.</P>
+</DIV8>
+
+<DIV8 N="1511.5" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.5&quot;,&quot;citation&quot;:&quot;16 CFR 1511.5&quot;}">
+<HEAD>&#xA7; 1511.5 Structural integrity tests.</HEAD>
+<P>(a) <I>Nipple.</I> Hold the pacifier by the shield or guard, grasp the nipple end of the pacifier and gradually apply a tensile force to the pacifier nipple in any possible direction. The force shall be applied gradually, attaining but not exceeding 10.0 pounds (44.5 newtons) within a period of 5 seconds and maintained at 10.0 pounds for an additional 10 seconds.</P>
+<P>(b) <I>Handle or ring.</I> Hold the pacifier by the shield or guard or base of the nipple, and push or pull on the handle or ring in any possible direction. The force shall be applied gradually attaining but not exceeding 10.0 pounds (44.5 newtons) within a period of 5 seconds and maintained at 10.0 pounds for an additional 10 seconds.</P>
+<P>(c) <I>Heat cycle deterioration.</I> After the testing prescribed in paragraphs (a) and (b) of this section, all pacifiers shall be subject to the following: submerge the pacifier in boiling water for 5 minutes and then remove the pacifier and allow it to cool for 5 minutes in room temperature air, 60&#xB0; to 80 &#xB0;F. (16&#xB0; to 27 &#xB0;C). After the cooling period, resubmerge the pacifier in the boiling water for 5 minutes. The process shall be repeated for a total of 6 boiling/cooling cycles. After the sixth cycle, the pacifier shall again be subjected to the structural tests in paragraphs (a) and (b) of this section and section 1511.3.</P>
+<P>(d) <I>Small parts.</I> Any components or fragments which are released as a result of the tests specified in paragraphs (a), (b) and (c) of this section shall be placed in the truncated cylinder shown in Figure 2, such that the component or fragment is in the lowest position in the cylinder. If the uppermost edge of the component or fragment is below the plane of the top of the cylinder, the pacifier shall fail the test in this section.</P>
+</DIV8>
+
+<DIV8 N="1511.6" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.6&quot;,&quot;citation&quot;:&quot;16 CFR 1511.6&quot;}">
+<HEAD>&#xA7; 1511.6 Ribbons, strings, cords, or other attachments.</HEAD>
+<P>A pacifier shall not be sold or distributed with any ribbon, string, cord, chain, twine, leather, yarn or similar attachments.</P>
+</DIV8>
+
+<DIV8 N="1511.7" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.7&quot;,&quot;citation&quot;:&quot;16 CFR 1511.7&quot;}">
+<HEAD>&#xA7; 1511.7 Labeling.</HEAD>
+<P>(a) As required by paragraphs (b) and (c) of this section, pacifiers shall be labeled with the statement: &#x201C;Warning&#x2014;Do Not Tie Pacifier Around Child's Neck as it Presents a Strangulation Danger.&#x201D;</P>
+<P>(b) The labeling statement required by paragraph (a) of this section shall appear legibly and conspicuously on any retail display carton containing two or more pacifiers.</P>
+<P>(c) Each individually packaged pacifier shall bear the labeling statement required in paragraph (a) of this section on the package legibly and conspicuously.</P>
+</DIV8>
+
+<DIV8 N="1511.8" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1511.8&quot;,&quot;citation&quot;:&quot;16 CFR 1511.8&quot;}">
+<HEAD>&#xA7; 1511.8 Metric references.</HEAD>
+<P>For purposes of compliance with the test procedure prescribed by this &#xA7; 500.46, the English figures shall be used. The metric approximations are provided in parentheses for convenience and information only.</P>
+</DIV8>
+
+<DIV9 N="Figure 1 to Part 1511" TYPE="APPENDIX" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/part-1511/appendix-Figure 1 to Part 1511&quot;,&quot;citation&quot;:&quot;Figure 1 to Part 1511, Title 16&quot;}">
+<HEAD>Figure 1 to Part 1511&#x2014;Pacifier Test Fixture
+</HEAD>
+<img src="/graphics/ec03oc91.068.gif"/>
+</DIV9>
+
+<DIV9 N="Figure 2 to Part 1511" TYPE="APPENDIX" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/part-1511/appendix-Figure 2 to Part 1511&quot;,&quot;citation&quot;:&quot;Figure 2 to Part 1511, Title 16&quot;}">
+<HEAD>Figure 2 to Part 1511&#x2014;Small Parts Gage
+</HEAD>
+<img src="/graphics/ec03oc91.069.gif"/>
+</DIV9>
+
+</DIV5>

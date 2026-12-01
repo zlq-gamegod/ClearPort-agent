@@ -1,0 +1,12 @@
+{
+  "id": "jp_322AC0000000233",
+  "title": "食品衛生法",
+  "market": "JP",
+  "category": "toys",
+  "version": "v2026-11",
+  "effective_from": "2025-06-01",
+  "effective_to": "",
+  "source_url": "https://laws.e-gov.go.jp/api/1/lawdata/322AC0000000233",
+  "sha256": "96ba4ff1b00a8a5e2dc2fceda03641b0961bd8b136ad7de9b625443c9eb5edb5",
+  "date_basis": "最新改正的施行日；无改正时退回公布日"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "us_21cfr_720",
+  "title": "PART 720 - VOLUNTARY FILING OF COSMETIC PRODUCT INGREDIENT COMPOSITION STATEMENTS",
+  "market": "US",
+  "category": "cosmetics",
+  "version": "v2020-01-01",
+  "effective_from": "2020-01-01",
+  "effective_to": "",
+  "source_url": "https://www.ecfr.gov/api/versioner/v1/full/2020-01-01/title-21.xml?part=720",
+  "sha256": "849ffc66ebfd6e93142846ac91e15e33477b63c373062a7752d0e4aeb2a4b183",
+  "date_basis": "eCFR as-of 日期，仅代表该日期的现行文本，非生效日"
+}

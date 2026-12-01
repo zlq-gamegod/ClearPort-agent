@@ -1,0 +1,28 @@
+# 密钥（含真实 API Key，绝不入库）
+.env
+.env.*
+!.env.example
+
+# 虚拟环境与编辑器
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 可重建的向量库与缓存（体积大，运行脚本可重建）
+data/chroma/
+data/qdrant/
+data/cache/
+data/split/*.bak
+
+# 日志细节（保留 audit.jsonl 作为评测证据，排除其他日志）
+logs/*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

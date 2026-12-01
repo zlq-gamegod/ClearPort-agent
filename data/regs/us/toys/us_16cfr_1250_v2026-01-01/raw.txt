@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<DIV5 N="1250" TYPE="PART" VOLUME="2" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-16/part-1250&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;16 CFR Part 1250&amp;quot;}">
+<HEAD>PART 1250&#x2014;SAFETY STANDARD MANDATING ASTM F963 FOR TOYS
+</HEAD>
+<XREF ID="20251212" REFID="319" AMDINSN="4">Link to an amendment published at 90 FR 57855, Dec. 12, 2025.</XREF>
+<AUTH>
+<HED>Authority:</HED><PSPACE>15 U.S.C. 2056b.
+</PSPACE></AUTH>
+<SOURCE>
+<HED>Source:</HED><PSPACE>82 FR 8993, Feb. 2, 2017, unless otherwise noted.
+</PSPACE></SOURCE>
+<DIV8 N="1250.1" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.1&quot;,&quot;citation&quot;:&quot;16 CFR 1250.1&quot;}">
+<HEAD>&#xA7; 1250.1 Scope.</HEAD>
+<XREF ID="20251212" REFID="320" AMDINSN="5">Link to an amendment published at 90 FR 57855, Dec. 12, 2025.</XREF>
+<P>This part establishes a consumer product safety standard for toys that mandates provisions of ASTM F963.</P>
+</DIV8>
+
+<DIV8 N="1250.2" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.2&quot;,&quot;citation&quot;:&quot;16 CFR 1250.2&quot;}">
+<HEAD>&#xA7; 1250.2 Requirements for toy safety.</HEAD>
+<XREF ID="20251212" REFID="321" AMDINSN="6">Link to an amendment published at 90 FR 57855, Dec. 12, 2025.</XREF>
+<P>(a) Each toy must comply with all applicable provisions of ASTM F963-23 <I>Standard Consumer Safety Specification for Toy Safety,</I> approved on August 1, 2023. The Director of the Federal Register approves this incorporation by reference in accordance with 5 U.S.C. 552(a) and 1 CFR part 51. This incorporation by reference (IBR) material is available for inspection at the U.S. Consumer Product Safety Commission and at the National Archives and Records Administration (NARA). Contact the U.S. Consumer Product Safety Commission at: Office of the Secretary, U.S. Consumer Product Safety Commission, 4330 East West Highway, Bethesda, MD 20814, telephone (301) 504-7479, email <I>cpsc-os@cpsc.gov.</I> For information on the availability of this material at NARA, email <I>fr.inspection@nara.gov,</I> or go to: <I>www.archives.gov/federal-register/cfr/ibr-locations.</I> A read-only copy of the standard is available for viewing on the ASTM website at <I>https://www.astm.org/READINGLIBRARY/.</I> You may obtain a copy from ASTM International, 100 Barr Harbor Drive, P.O. Box C700, West Conshohocken, PA 19428-2959; telephone (610) 832-9500; <I>www.astm.org.</I></P>
+<P>(b) Pursuant to section 106(a) of the Consumer Product Safety Improvement Act of 2008, section 4.2 and Annex 5 or any provision of ASTM F963 that restates or incorporates an existing mandatory standard or ban promulgated by the Commission or by statute or any provision that restates or incorporates a regulation promulgated by the Food and Drug Administration or any statute administered by the Food and Drug Administration are not part of the mandatory standard incorporated in paragraph (a) of this section.</P>
+<CITA TYPE="N">[89 FR 3351, Jan. 18, 2024]
+</CITA>
+</DIV8>
+
+<DIV8 N="1250.4" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.4&quot;,&quot;citation&quot;:&quot;16 CFR 1250.4&quot;}">
+<HEAD>&#xA7; 1250.4 xxx</HEAD>
+<XREF ID="20251212" REFID="322" AMDINSN="7">Link to an amendment published at 90 FR 57855, Dec. 12, 2025.</XREF>
+</DIV8>
+
+<DIV8 N="1250.5" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.5&quot;,&quot;citation&quot;:&quot;16 CFR 1250.5&quot;}">
+<HEAD>&#xA7; 1250.5 xxx</HEAD>
+<XREF ID="20251215" REFID="28" AMDINSN="4">Link to an amendment published at 90 FR 58134, Dec. 15, 2025.</XREF>
+</DIV8>
+
+<DIV8 N="1250.10" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-16/section-1250.10&quot;,&quot;citation&quot;:&quot;16 CFR 1250.10&quot;}">
+<HEAD>&#xA7; 1250.10 xxx</HEAD>
+<XREF ID="20251212" REFID="323" AMDINSN="8">Link to an amendment published at 90 FR 57859, Dec. 12, 2025.</XREF>
+<XREF ID="20251215" REFID="29" AMDINSN="5">Link to an amendment published at 90 FR 58138, Dec. 15, 2025.</XREF>
+</DIV8>
+
+</DIV5>

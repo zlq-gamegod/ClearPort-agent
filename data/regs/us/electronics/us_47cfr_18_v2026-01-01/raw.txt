@@ -1,0 +1,542 @@
+<?xml version="1.0"?>
+<DIV5 N="18" TYPE="PART" VOLUME="1" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-47/part-18&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;47 CFR Part 18&amp;quot;}">
+<HEAD>PART 18&#x2014;INDUSTRIAL, SCIENTIFIC, AND MEDICAL EQUIPMENT
+</HEAD>
+<AUTH>
+<HED>Authority:</HED><PSPACE>47 U.S.C. 154, 301, 302, 303, 304, 307.
+</PSPACE></AUTH>
+<SOURCE>
+<HED>Source:</HED><PSPACE>50 FR 36067, Sept. 5, 1985, unless otherwise noted.
+</PSPACE></SOURCE>
+<DIV6 N="A" TYPE="SUBPART" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-47/part-18/subpart-A&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;47 CFR Part 18 Subpart A&amp;quot;}">
+<HEAD>Subpart A&#x2014;General Information</HEAD>
+<DIV8 N="18.101" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.101&quot;,&quot;citation&quot;:&quot;47 CFR 18.101&quot;}">
+<HEAD>&#xA7; 18.101 Basis and purpose.</HEAD>
+<P>The rules in this part, in accordance with the applicable treaties and agreements to which the United States is a party, are promulgated pursuant to section 302 of the Communications Act of 1934, as amended, vesting the Federal Communications Commission with authority to regulate industrial, scientific, and medical equipment (ISM) that emits electromagnetic energy on frequencies within the radio frequency spectrum in order to prevent harmful interference to authorized radio communication services. This part sets forth the conditions under which the equipment in question may be operated.</P>
+</DIV8>
+
+<DIV8 N="18.107" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.107&quot;,&quot;citation&quot;:&quot;47 CFR 18.107&quot;}">
+<HEAD>&#xA7; 18.107 Definitions.</HEAD>
+<P>(a) <I>Radio frequency (RF) energy.</I> Electromagnetic energy at any frequency in the radio spectrum from 9 kHz to 3 THz (3,000 GHz).</P>
+<P>(b) <I>Harmful interference.</I> Interference which endangers the functioning of a radionavigation service or of other safety services or seriously degrades, obstructs or repeatedly interrupts a radiocommunication service operating in accordance with this chapter.</P>
+<P>(c) <I>Industrial, scientific, and medical (ISM) equipment.</I> Equipment or appliances designed to generate and use locally RF energy for industrial, scientific, medical, domestic or similar purposes, excluding applications in the field of telecommunication. Typical ISM applications are the production of physical, biological, or chemical effects such as heating, ionization of gases, mechanical vibrations, hair removal and acceleration of charged particles.</P>
+<P>(d) <I>Industrial heating equipment.</I> A category of ISM equipment used for or in connection with industrial heating operations utilized in a manufacturing or production process.</P>
+<P>(e) <I>Medical diathermy equipment.</I> A category of ISM equipment used for therapeutic purposes, not including surgical diathermy apparatus designed for intermittent operation with low power.</P>
+<P>(f) <I>Ultrasonic equipment.</I> A category of ISM equipment in which the RF energy is used to excite or drive an electromechanical transducer for the production of sonic or ultrasonic mechanical energy for industrial, scientific, medical or other noncommunication purposes.</P>
+<P>(g) <I>Consumer ISM equipment.</I> A category of ISM equipment used or intended to be used by the general public in a residential environment, notwithstanding use in other areas. Examples are domestic microwave ovens, jewelry cleaners for home use, ultrasonic humidifiers.</P>
+<P>(h) <I>ISM frequency.</I> A frequency assigned by this part for the use of ISM equipment. A specified tolerance is associated with each ISM frequency. See &#xA7; 18.301.</P>
+<P>(i) <I>Marketing.</I> As used in this part, marketing shall include sale or lease, offer for sale or lease, advertising for sale or lease, the import or shipment or other distribution for the purpose of sale or lease or offer for sale or lease. See subpart I of part 2 of this chapter.</P>
+<P>(j) <I>Magnetic resonance equipment.</I> A category of ISM equipment in which RF energy is used to create images and data representing spatially resolved density of transient atomic resources within an object.</P>
+<NOTE>
+<HED>Note:</HED>
+<P>In the foregoing, sale (or lease) shall mean sale (or lease) to the user or a vendor who in turn sells (or leases) to the user. Sale shall not be construed to apply to devices sold to a second party for manufacture or fabrication into a device which is subsequently sold (or leased) to the user.</P></NOTE>
+<CITA TYPE="N">[50 FR 36067, Sept. 5, 1985, as amended at 59 FR 39472, Aug. 3, 1994]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.109" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.109&quot;,&quot;citation&quot;:&quot;47 CFR 18.109&quot;}">
+<HEAD>&#xA7; 18.109 General technical requirements.</HEAD>
+<P>ISM equipment shall be designed and constructed in accordance with good engineering practice with sufficient shielding and filtering to provide adequate suppression of emissions on frequencies outside the frequency bands specified in &#xA7; 18.301.</P>
+</DIV8>
+
+<DIV8 N="18.111" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.111&quot;,&quot;citation&quot;:&quot;47 CFR 18.111&quot;}">
+<HEAD>&#xA7; 18.111 General operating conditions.</HEAD>
+<P>(a) Persons operating ISM equipment shall not be deemed to have any vested or recognizable right to the continued use of any given frequency, by virtue of any prior equipment authorization and/or compliance with the applicable rules.</P>
+<P>(b) Subject to the exceptions in paragraphs (c) and (d) of this section and irrespective of whether the equipment otherwise complies with the rules in this part, the operator of ISM equipment that causes harmful interference to any authorized radio service shall promptly take whatever steps may be necessary to eliminate the interference.</P>
+<P>(c) The provisions of paragraph (b) of this section shall not apply in the case of interference to an authorized radio station or a radiocommunication device operating in an ISM frequency band.</P>
+<P>(d) The provisions of paragraph (b) of this section shall not apply in the case of interference to a receiver arising from direct intermediate frequency pickup by the receiver of the fundamental frequency emissions of ISM equipment operating in an ISM frequency band and otherwise complying with the requirements of this part.</P>
+</DIV8>
+
+<DIV8 N="18.113" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.113&quot;,&quot;citation&quot;:&quot;47 CFR 18.113&quot;}">
+<HEAD>&#xA7; 18.113 Inspection by Commission representatives.</HEAD>
+<P>Upon request by a representative of the Commission the manufacturer, owner, or operator of any ISM equipment shall make the equipment available for inspection and promptly furnish the Commission with such information as may be required to indicate that the equipment complies with this part.</P>
+</DIV8>
+
+<DIV8 N="18.115" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.115&quot;,&quot;citation&quot;:&quot;47 CFR 18.115&quot;}">
+<HEAD>&#xA7; 18.115 Elimination and investigation of harmful interference.</HEAD>
+<P>(a) The operator of ISM equipment that causes harmful interference to radio services shall promptly take appropriate measures to correct the problem.</P>
+<P>(b) If the operator of ISM equipment is notified by the Commission's Regional Director that operation of such equipment is endangering the functioning of a radionavigation or safety service, the operator shall immediately cease operating the equipment. Operation may be resumed on a temporary basis only for the purpose of eliminating the harmful interference. Operation may be resumed on a regular basis only after the harmful interference has been eliminated and approval from the Regional Director obtained.</P>
+<P>(c) When notified by the Regional Director that a particular installation is causing harmful interference, the operator or manufacturer shall arrange for an engineer skilled in techniques of interference measurement and control to make an investigation to ensure that the harmful interference has been eliminated. The Regional Director may require the engineer making the investigation to furnish proof of his or her qualifications.</P>
+<CITA TYPE="N">[50 FR 36067, Sept. 5, 1985, as amended at 80 FR 53750, Sept. 8, 2015]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.117" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.117&quot;,&quot;citation&quot;:&quot;47 CFR 18.117&quot;}">
+<HEAD>&#xA7; 18.117 Report of interference investigation.</HEAD>
+<P>(a) An interim report on investigations and corrective measures taken pursuant to &#xA7; 18.115 of this part shall be filed with the Regional Director of the local FCC office within 30 days of notification of harmful interference. The final report shall be filed with the Regional Director within 60 days of notification.</P>
+<P>(b) The date for filing the final report may be extended by the Regional Director when additional time is required to put into effect the corrective measures or to complete the investigation. The request for extension of time shall be accompanied by a progress report showing what has been accomplished to date.</P>
+<CITA TYPE="N">[80 FR 53750, Sept. 8, 2015]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.121" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.121&quot;,&quot;citation&quot;:&quot;47 CFR 18.121&quot;}">
+<HEAD>&#xA7; 18.121 Exemptions.</HEAD>
+<P>Non-consumer ultrasonic equipment, and non-consumer magnetic resonance equipment, that is used for medical diagnostic and monitoring applications is subject only to the provisions of &#xA7;&#xA7; 18.105, 18.109 through 18.119, 18.301 and 18.303 of this part.</P>
+<CITA TYPE="N">[59 FR 39472, Aug. 3, 1994; 60 FR 47302, Sept. 12, 1995]
+</CITA>
+</DIV8>
+
+</DIV6>
+<DIV6 N="B" TYPE="SUBPART" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-47/part-18/subpart-B&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;47 CFR Part 18 Subpart B&amp;quot;}">
+<HEAD>Subpart B&#x2014;Applications and Authorizations</HEAD>
+<DIV8 N="18.201" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.201&quot;,&quot;citation&quot;:&quot;47 CFR 18.201&quot;}">
+<HEAD>&#xA7; 18.201 Scope.</HEAD>
+<P>This subpart contains the procedures and requirements for authorization to market or operate ISM equipment under this part.</P>
+</DIV8>
+
+<DIV8 N="18.203" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.203&quot;,&quot;citation&quot;:&quot;47 CFR 18.203&quot;}">
+<HEAD>&#xA7; 18.203 Equipment authorization.</HEAD>
+<P>(a) Consumer ISM equipment, unless otherwise specified, must be authorized under either the Supplier's Declaration of Conformity or the certification procedure prior to use or marketing. An application for certification shall be filed with a Telecommunication Certification Body (TCB), pursuant to the relevant sections in part 2, subpart J of this chapter.</P>
+<P>(b) Consumer ultrasonic equipment generating less than 500 watts and operating below 90 kHz, and non-consumer ISM equipment shall be subject to Supplier's Declaration of Conformity, in accordance with the relevant sections of part 2, subpart J of this chapter.</P>
+<P>(c) Grants of equipment authorization issued, as well as on-site certifications performed, before March 1, 1986, remain in effect and no further action is required.</P>
+<CITA TYPE="N">[82 FR 50834, Nov. 2, 2017]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.207" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.207&quot;,&quot;citation&quot;:&quot;47 CFR 18.207&quot;}">
+<HEAD>&#xA7; 18.207 Technical report.</HEAD>
+<P>When required by the Commission a technical report shall include at least the following information:</P>
+<P>(a) A description of the measurement facilities in accordance with &#xA7; 2.948. If such a description is already on file with the Commission, it may be included by reference.</P>
+<P>(b) A copy of the installation and operating instructions furnished to the user. A draft copy of such instructions may be submitted with the application, provided a copy of the actual document to be furnished to the user is submitted as soon as it is available, but no later than 60 days after the grant of the application.</P>
+<P>(c) The full name and mailing address of the manufacturer of the device and/or applicant filing for the equipment authorization.</P>
+<P>(d) The FCC Identifier, trade name(s), and/or model number(s) under which the equipment is or will be marketed.</P>
+<P>(e) A statement of the rated technical parameters that includes:</P>
+<P>(1) A block and schematic diagram of the circuitry.</P>
+<P>(2) Nominal operating frequency.</P>
+<P>(3) Maximum RF energy generated.</P>
+<P>(4) Electrical power requirements of equipment.</P>
+<P>(5) Any other pertinent operating characteristics.</P>
+<P>(f) A report of measurements, including a list of the measuring equipment used, and a statement of the date when the measuring equipment was last calibrated and when the measurements were made. The frequency range that was investigated in obtaining the report of measurements shall be indicated. See also &#xA7;&#xA7; 18.309 and 18.311.</P>
+<CITA TYPE="N">[50 FR 36067, Sept. 5, 1985, as amended at 63 FR 36603, July 7, 1998]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.209" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.209&quot;,&quot;citation&quot;:&quot;47 CFR 18.209&quot;}">
+<HEAD>&#xA7; 18.209 Identification of authorized equipment.</HEAD>
+<P>Each device for which a grant of equipment authorization is issued under this part shall be identified pursuant to the applicable provisions of subpart J of part 2 of this chapter.</P>
+<CITA TYPE="N">[82 FR 50834, Nov. 2, 2017]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.211" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.211&quot;,&quot;citation&quot;:&quot;47 CFR 18.211&quot;}">
+<HEAD>&#xA7; 18.211 Multiple listing of equipment.</HEAD>
+<P>(a) When the same or essentially the same equipment will be marketed under more than one FCC Identifier, equipment authorization must be requested on an FCC Form 731 for each FCC Identifier.</P>
+<P>(b) If equipment authorization for additional FCC Identifiers is requested in the initial application, a statement shall be included describing how these additional devices differ from the basic device which was measured and stating that the report of measurements submitted for the basic device applies also to the additional devices.</P>
+<P>(c) If equipment authorization for additional FCC Identifiers is requested after a grant has been issued by the FCC for the basic device, the application may, in lieu of the report of measurements, be accompanied by a statement including:</P>
+<P>(1) FCC Identifier of device for which measurements are on file with the FCC.</P>
+<P>(2) Date when equipment authorization was granted for the device(s) listed under paragraph (c)(1) of this section and the file number of such grant.</P>
+<P>(3) Description of the difference between the device listed under paragraph (c)(1) of this section and the additional device(s).</P>
+<P>(4) A statement that the report of measurements filed for the device listed under paragraph (c)(1) of this section applies also to the additional device(s).</P>
+<P>(5) Photographs pursuant to &#xA7; 2.1033(c).</P>
+</DIV8>
+
+<DIV8 N="18.212" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.212&quot;,&quot;citation&quot;:&quot;47 CFR 18.212&quot;}">
+<HEAD>&#xA7; 18.212 Compliance information.</HEAD>
+<P>(a) Equipment authorized under Supplier's Declaration of Conformity shall include a compliance statement that contains the information set forth in &#xA7; 2.1077 of this chapter and a statement identical or similar to the following: &#x201C;<I>This device complies with part 18 of the FCC Rules.&#x201D;</I></P>
+<P>(b) The compliance information may be placed in the instruction manual, on a separate sheet, on the packaging, or electronically as permitted under &#xA7; 2.935 of this chapter. There is no specific format for this information.</P>
+<CITA TYPE="N">[82 FR 50834, Nov. 2, 2017]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.213" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.213&quot;,&quot;citation&quot;:&quot;47 CFR 18.213&quot;}">
+<HEAD>&#xA7; 18.213 Information to the user.</HEAD>
+<P>Information on the following matters shall be provided to the user in the instruction manual or on the packaging if an instruction manual is not provided for any type of ISM equipment:</P>
+<P>(a) The interference potential of the device or system</P>
+<P>(b) Maintenance of the system</P>
+<P>(c) Simple measures that can be taken by the user to correct interference.</P>
+<P>(d) Manufacturers of RF lighting devices must provide an advisory statement, either on the product packaging or with other user documentation, similar to the following: This product may cause interference to radio equipment and should not be installed near maritime safety communications equipment or other critical navigation or communication equipment operating between 0.45-30 MHz. Variations of this language are permitted provided all the points of the statement are addressed and may be presented in any legible font or text style.</P>
+<CITA TYPE="N">[50 FR 36069, Sept. 5, 1985, as amended at 51 FR 17970, May 16, 1986; 64 FR 37419, July 12, 1999]
+</CITA>
+</DIV8>
+
+</DIV6>
+<DIV6 N="C" TYPE="SUBPART" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-47/part-18/subpart-C&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;47 CFR Part 18 Subpart C&amp;quot;}">
+<HEAD>Subpart C&#x2014;Technical Standards</HEAD>
+<DIV8 N="18.301" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.301&quot;,&quot;citation&quot;:&quot;47 CFR 18.301&quot;}">
+<HEAD>&#xA7; 18.301 Operating frequencies.</HEAD>
+<P>ISM equipment may be operated on any frequency above 9 kHz except as indicated in &#xA7; 18.303. The following frequency bands, in accordance with &#xA7; 2.106 of the rules, are designated for use by ISM equipment:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="104">
+<CAPTION><P class="title">Table 1 to &#xA7; 18.301</P></CAPTION>
+<THEAD>
+<TR>
+<TH class="center border-top-single border-bottom-single border-right-single">ISM frequency</TH>
+<TH class="center border-top-single border-bottom-single">Tolerance</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">6.78 MHz</TD>
+<TD class="left">&#xB1; 15.0 kHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">13.56 MHz</TD>
+<TD class="left">&#xB1; 7.0 kHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">27.12 MHz</TD>
+<TD class="left">&#xB1; 163.0 kHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">40.68 MHz</TD>
+<TD class="left">&#xB1; 20.0 kHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">915 MHz</TD>
+<TD class="left">&#xB1; 13.0 MHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">2450 MHz</TD>
+<TD class="left">&#xB1; 50.0 MHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">5800 MHz</TD>
+<TD class="left">&#xB1; 75.0 MHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">24.125 GHz</TD>
+<TD class="left">&#xB1; 125.0 MHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">61.25 GHz</TD>
+<TD class="left">&#xB1; 250.0 MHz</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">122.50 GHz</TD>
+<TD class="left">&#xB1; 500.0 MHz</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single">245.00 GHz</TD>
+<TD class="left border-bottom-single">&#xB1; 1.0 GHz</TD>
+</TR>
+</TBODY>
+</TABLE>
+</DIV></DIV>
+<CITA TYPE="N">[85 FR 38740, June 26, 2020]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.303" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.303&quot;,&quot;citation&quot;:&quot;47 CFR 18.303&quot;}">
+<HEAD>&#xA7; 18.303 Prohibited frequency bands.</HEAD>
+<P>Operation of ISM equipment within the following safety, search and rescue frequency bands is prohibited: 490-510 kHz, 2170-2194 kHz, 8354-8374 kHz, 121.4-121.6 MHz, 156.7-156.9 MHz, and 242.8-243.2 MHz.</P>
+</DIV8>
+
+<DIV8 N="18.305" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.305&quot;,&quot;citation&quot;:&quot;47 CFR 18.305&quot;}">
+<HEAD>&#xA7; 18.305 Field strength limits.</HEAD>
+<P>(a) ISM equipment operating on a frequency specified in &#xA7; 18.301 is permitted unlimited radiated energy in the band specified for that frequency.</P>
+<P>(b) The field strength levels of emissions which lie outside the bands specified in &#xA7; 18.301, unless otherwise indicated, shall not exceed the following:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="290">
+<THEAD>
+<TR>
+<TH class="center border-top-single border-bottom-single border-right-single">Equipment</TH>
+<TH class="center border-top-single border-bottom-single border-right-single">Operating frequency</TH>
+<TH class="center border-top-single border-bottom-single border-right-single">RF Power generated by equipment (watts)</TH>
+<TH class="center border-top-single border-bottom-single border-right-single">Field strength limit (uV/m)</TH>
+<TH class="center border-top-single border-bottom-single">Distance (meters)</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">Any type unless otherwise specified (miscellaneous)</TD>
+<TD class="left border-right-single">Any ISM frequency</TD>
+<TD class="left border-right-single">Below 500<br/>500 or more</TD>
+<TD class="left border-right-single">25<br/>25 &#xD7; SQRT(power/500)</TD>
+<TD class="right">300<br/><sup>1</sup> 300</TD>
+</TR>
+<TR>
+<TD class="left border-right-single"> </TD>
+<TD class="left border-right-single">Any non-ISM frequency</TD>
+<TD class="left border-right-single">Below 500<br/>500 or more</TD>
+<TD class="left border-right-single">15<br/>15 &#xD7; SQRT(power/500)</TD>
+<TD class="right">300<br/><sup>1</sup> 300</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">Industrial heaters and RF stabilized arc welders</TD>
+<TD class="left border-right-single">On or below 5,725 MHz<br/>Above 5,725 MHz</TD>
+<TD class="left border-right-single">Any<br/>Any</TD>
+<TD class="left border-right-single">10<br/>(<sup>2</sup>)</TD>
+<TD class="right">1,600<br/>(<sup>2</sup>)</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">Medical diathermy</TD>
+<TD class="left border-right-single">Any ISM frequency<br/>Any non-ISM frequency</TD>
+<TD class="left border-right-single">Any<br/>Any</TD>
+<TD class="left border-right-single">25<br/>15</TD>
+<TD class="right">300<br/>300</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">Ultrasonic</TD>
+<TD class="left border-right-single">Below 490 kHz</TD>
+<TD class="left border-right-single">Below 500<br/>500 or more</TD>
+<TD class="left border-right-single">2,400/F(kHz)<br/>2,400/F(kHz) &#xD7; SQRT(power/500)</TD>
+<TD class="right">300<br/><sup>3</sup> 300</TD>
+</TR>
+<TR>
+<TD class="left border-right-single"> </TD>
+<TD class="left border-right-single">490 to 1,600 kHz<br/>Above 1,600 kHz</TD>
+<TD class="left border-right-single">Any<br/>Any</TD>
+<TD class="left border-right-single">24,000/F(kHz)<br/>15</TD>
+<TD class="right">30<br/>30</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single">Induction cooking ranges</TD>
+<TD class="left border-bottom-single border-right-single">Below 90 kHz<br/>On or above 90 kHz</TD>
+<TD class="left border-bottom-single border-right-single">Any<br/>Any</TD>
+<TD class="left border-bottom-single border-right-single">1,500<br/>300</TD>
+<TD class="right border-bottom-single"><sup>4</sup> 30<br/><sup>4</sup> 30
+</TD>
+</TR>
+</TBODY>
+<TFOOT><TR><TD colspan="5"><sup>1</sup> Field strength may not exceed 10 &#x3BC;V/m at 1600 meters. Consumer equipment operating below 1000 MHz is not permitted the increase in field strength otherwise permitted here for power over 500 watts.
+</TD></TR><TR><TD colspan="5"><sup>2</sup> Reduced to the greatest extent possible.
+</TD></TR><TR><TD colspan="5"><sup>3</sup> Field strength may not exceed 10 &#x3BC;V/m at 1600 meters. Consumer equipment is not permitted the increase in field strength otherwise permitted here for over 500 watts.
+</TD></TR><TR><TD colspan="5"><sup>4</sup> Induction cooking ranges manufactured prior to February 1, 1980, shall be subject to the field strength limits for miscellaneous ISM equipment.</TD></TR></TFOOT></TABLE>
+</DIV></DIV>
+<P>(c) The field strength limits for RF lighting devices shall be the following:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="175">
+<THEAD>
+<TR>
+<TH class="center border-top-single border-bottom-single border-right-single">Frequency (MHz)</TH>
+<TH class="center border-top-single border-bottom-single">Field strength limit at 30 meters (&#x3BC;V/m)</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">Non-consumer equipment:</TD>
+<TD class="right"/>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-2">30-88</TD>
+<TD class="right">30</TD>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-2">88-216</TD>
+<TD class="right">50</TD>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-2">216-1000</TD>
+<TD class="right">70</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">Consumer equipment:</TD>
+<TD class="right"/>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-2">30-88</TD>
+<TD class="right">10</TD>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-2">88-216</TD>
+<TD class="right">15</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single primary-indent-hanging-2">216-1000</TD>
+<TD class="right border-bottom-single">20</TD>
+</TR>
+</TBODY>
+</TABLE>
+</DIV></DIV>
+<HD1>Notes
+</HD1>
+<EXTRACT>
+<P>1. The tighter limit shall apply at the boundary between two frequency ranges.</P>
+<P>2. Testing for compliance with these limits may be made at closer distances, provided a sufficient number of measurements are taken to plot the radiation pattern, to determine the major lobes of radiation, and to determine the expected field strength level at 30, 300, or 1600 meters. Alternatively, if measurements are made at only one closer fixed distance, then the permissible field strength limits shall be adjusted using 1/d as an attenuation factor.</P></EXTRACT>
+<CITA TYPE="N">[50 FR 36070, Sept. 5, 1985, as amended at 51 FR 17970, May 16, 1986; 52 FR 43197, Nov. 10, 1987]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.307" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.307&quot;,&quot;citation&quot;:&quot;47 CFR 18.307&quot;}">
+<HEAD>&#xA7; 18.307 Conduction limits.</HEAD>
+<P>For the following equipment, when designed to be connected to the public utility (AC) power line the radio frequency voltage that is conducted back onto the AC power line on any frequency or frequencies shall not exceed the limits in the following tables. Compliance with the provisions of this paragraph shall be based on the measurement of the radio frequency voltage between each power line and ground at the power terminal using a 50 &#x3BC;H/50 ohms line impedance stabilization network (LISN).</P>
+<P>(a) All Induction cooking ranges and ultrasonic equipment:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="121">
+<THEAD>
+<TR>
+<TH rowspan="2" class="center border-top-single border-bottom-single border-right-single">Frequency of emission (MHz)</TH>
+<TH colspan="2" class="center border-top-single border-bottom-single">Conducted limit (dB&#x3BC;V)</TH>
+</TR>
+<TR>
+<TH class="center border-bottom-single border-right-single">Quasi-peak</TH>
+<TH class="center border-bottom-single">Average</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">0.009-0.05</TD>
+<TD class="left border-right-single">110</TD>
+<TD class="left">&#x2014;</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">0.05-0.15</TD>
+<TD class="left border-right-single">90-80 *</TD>
+<TD class="left">&#x2014;</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">0.15-0.5</TD>
+<TD class="left border-right-single">66 to 56 *</TD>
+<TD class="left">56 to 46 *</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">0.5-5</TD>
+<TD class="left border-right-single">56</TD>
+<TD class="left">46</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single">5-30</TD>
+<TD class="left border-bottom-single border-right-single">60</TD>
+<TD class="left border-bottom-single">50
+</TD>
+</TR>
+</TBODY>
+<TFOOT><TR><TD colspan="3">* Decreases with the logarithm of the frequency.</TD></TR></TFOOT></TABLE>
+</DIV></DIV>
+<P>(b) All other part 18 consumer devices:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="121">
+<THEAD>
+<TR>
+<TH rowspan="2" class="center border-top-single border-bottom-single border-right-single">Frequency of emission (MHz)</TH>
+<TH colspan="2" class="center border-top-single border-bottom-single">Conducted limit (dB&#x3BC;V)</TH>
+</TR>
+<TR>
+<TH class="center border-bottom-single border-right-single">Quasi-peak</TH>
+<TH class="center border-bottom-single">Average</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">0.15-0.5</TD>
+<TD class="left border-right-single">66 to 56 *</TD>
+<TD class="left">56 to 46 *</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">0.5-5</TD>
+<TD class="left border-right-single">56</TD>
+<TD class="left">46</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single">5-30</TD>
+<TD class="left border-bottom-single border-right-single">60</TD>
+<TD class="left border-bottom-single">50
+</TD>
+</TR>
+</TBODY>
+<TFOOT><TR><TD colspan="3">* Decreases with the logarithm of the frequency.</TD></TR></TFOOT></TABLE>
+</DIV></DIV>
+<P>(c) RF lighting devices:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="100">
+<THEAD>
+<TR>
+<TH class="center border-top-single border-bottom-single border-right-single">Frequency (MHz)</TH>
+<TH class="center border-top-single border-bottom-single">Maximum RF line voltage measured with a 50 uH/50 ohm LISN (uV)</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">Non-consumer equipment:</TD>
+<TD class="right"/>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-1">0.45 to 1.6</TD>
+<TD class="right">1,000</TD>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-1">1.6 to 30</TD>
+<TD class="right">3,000</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">Consumer equipment:</TD>
+<TD class="right"/>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-1">0.45 to 2.51</TD>
+<TD class="right">250</TD>
+</TR>
+<TR>
+<TD class="left border-right-single primary-indent-hanging-1">2.51 to 3.0</TD>
+<TD class="right">3,000</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single primary-indent-hanging-1">3.0 to 30</TD>
+<TD class="right border-bottom-single">250</TD>
+</TR>
+</TBODY>
+</TABLE>
+</DIV></DIV>
+<P>(d) If testing with a quasi-peak detector demonstrates that the equipment complies with the average limits specified in the appropriate table in this section, additional testing to demonstrate compliance using an average detector is not required.</P>
+<P>(e) These conduction limits shall apply only outside of the frequency bands specified in &#xA7; 18.301.</P>
+<P>(f) For ultrasonic equipment, compliance with the conducted limits shall preclude the need to show compliance with the field strength limits below 30 MHz unless requested by the Commission.</P>
+<P>(g) The tighter limits shall apply at the boundary between two frequency ranges.</P>
+<CITA TYPE="N">[50 FR 36067, Sept. 5, 1985, as amended at 52 FR 43198, Nov. 10, 1987; 64 FR 37419, July 12, 1999; 67 FR 45671, July 10, 2002]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.309" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.309&quot;,&quot;citation&quot;:&quot;47 CFR 18.309&quot;}">
+<HEAD>&#xA7; 18.309 Frequency range of measurements.</HEAD>
+<P>(a) For field strength measurements:</P>
+<DIV width="100%"><DIV class="gpotbl_div">
+<TABLE border="1" cellpadding="1" cellspacing="1" class="gpo_table" frame="void" width="100%" data-point-width="250">
+<THEAD>
+<TR>
+<TH rowspan="2" class="center border-top-single border-bottom-single border-right-single">Frequency band in which device operates (MHz)</TH>
+<TH colspan="2" class="center border-top-single border-bottom-single">Range of frequency measurements</TH>
+</TR>
+<TR>
+<TH class="center border-bottom-single border-right-single">Lowest frequency</TH>
+<TH class="center border-bottom-single">Highest frequency</TH>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+<TD class="left border-right-single">Below 1.705</TD>
+<TD class="left border-right-single">Lowest frequency generated in the device, but not lower than 9 kHz</TD>
+<TD class="left">30 MHz.</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">1.705 to 30</TD>
+<TD class="left border-right-single">Lowest frequency generated in the device, but not lower than 9 kHz</TD>
+<TD class="left">400 MHz.</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">30 to 500</TD>
+<TD class="left border-right-single">Lowest frequency generated in the device or 25 MHz, whichever is lower</TD>
+<TD class="left">Tenth harmonic or 1,000 MHz, whichever is higher.</TD>
+</TR>
+<TR>
+<TD class="left border-right-single">500 to 1,000</TD>
+<TD class="left border-right-single">Lowest frequency generated in the device or 100 MHz, whichever is lower</TD>
+<TD class="left">Tenth harmonic.</TD>
+</TR>
+<TR>
+<TD class="left border-bottom-single border-right-single">Above 1,000</TD>
+<TD class="left border-bottom-single border-right-single">......do</TD>
+<TD class="left border-bottom-single">Tenth harmonic or highest detectable emission.</TD>
+</TR>
+</TBODY>
+</TABLE>
+</DIV></DIV>
+<P>(b) For conducted powerline measurements, the frequency range over which the limits are specified will be scanned.</P>
+<CITA TYPE="N">[50 FR 36070, Sept. 5, 1985, as amended at 51 FR 17971, May 16, 1986]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.311" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.311&quot;,&quot;citation&quot;:&quot;47 CFR 18.311&quot;}">
+<HEAD>&#xA7; 18.311 Methods of measurement.</HEAD>
+<P>The measurement techniques used to determine compliance with the technical requirements of this part are set out in FCC MP-5, &#x201C;FCC Methods of Measurements of Radio Noise Emissions from Industrial, Scientific, and Medical equipment,&#x201D; or compliance measurements made in accordance with the specific procedures otherwise authorized by the Commission.</P>
+<CITA TYPE="N">[82 FR 50835, Nov. 2, 2017]
+</CITA>
+</DIV8>
+
+<DIV8 N="18.313" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-47/section-18.313&quot;,&quot;citation&quot;:&quot;47 CFR 18.313&quot;}">
+<HEAD>&#xA7; 18.313 Radio frequency exposure requirements.</HEAD>
+<P>Radio frequency devices operating under the provisions of this part are subject to the radio frequency radiation exposure requirements specified in &#xA7;&#xA7; 1.1307(b), 1.1310, 2.1091, and 2.1093 of this chapter, as appropriate.</P>
+<CITA TYPE="N">[85 FR 18150, Apr. 1, 2020]
+</CITA>
+</DIV8>
+
+</DIV6>
+</DIV5>
