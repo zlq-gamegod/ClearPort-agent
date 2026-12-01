@@ -26,3 +26,6 @@ logs/*.log
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 本地网络环境专用工具（git push 走代理 502 时的备用方案）
+scripts/push_via_api.py
